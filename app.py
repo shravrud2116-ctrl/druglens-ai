@@ -254,6 +254,8 @@ def goto(page: str) -> None:
 
 def sync_page() -> None:
     st.query_params["page"] = st.session_state.get("nav", PAGE_NAMES[0])
+    # A page was chosen from the sidebar: close it so it stops covering the page.
+    st.session_state["_close_sidebar"] = True
 
 
 def sync_theme() -> None:
@@ -273,16 +275,36 @@ def header_chips() -> list[str]:
     return chips
 
 
-def pwa_head() -> None:
-    """Manifest and mobile install metadata (served from ./static)."""
-    st.markdown(
-        '<link rel="manifest" href="/app/static/manifest.json">'
-        '<link rel="apple-touch-icon" href="/app/static/icon-192.png">'
-        '<meta name="theme-color" content="#0E7C86">'
-        '<meta name="apple-mobile-web-app-title" content="DrugLens AI">'
-        '<meta name="apple-mobile-web-app-capable" content="yes">',
-        unsafe_allow_html=True,
-    )
+_CLOSE_SIDEBAR_JS = """
+<script>
+(function () {
+  var doc = null;
+  try { doc = window.parent.document; } catch (e) { return; }
+  function closeSidebar() {
+    var btn = doc.querySelector('[data-testid="stSidebarCollapseButton"] button')
+           || doc.querySelector('[data-testid="stSidebarCollapseButton"]')
+           || doc.querySelector('[data-testid="stSidebar"] button[kind="headerNoPadding"]');
+    if (!btn) { return false; }
+    btn.click();
+    return true;
+  }
+  if (!closeSidebar()) {
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries += 1;
+      if (closeSidebar() || tries > 25) { clearInterval(timer); }
+    }, 120);
+  }
+})();
+</script>
+"""
+
+
+def close_sidebar_once() -> None:
+    """Close the sidebar after a page was chosen from it (one render only)."""
+    if not st.session_state.pop("_close_sidebar", False):
+        return
+    components.html(_CLOSE_SIDEBAR_JS, height=0, scrolling=False)
 
 
 def page_transition(page: str) -> None:
@@ -3000,40 +3022,16 @@ def page_methodology(theme: str) -> None:
 
     ui.html(
         st,
-        ui.section("Install", "Use DrugLens AI like an app"),
+        ui.card(
+            "About the project",
+            "<p class='dl-muted'>DrugLens AI was built for the Science Beyond Boundaries competition, "
+            "on the theme “AI in drug discovery”. It is a first-year AI &amp; ML student project, and "
+            "the code is written to be read: every module says what it does in plain language.</p>"
+            "<p class='dl-muted'>Built with Python, Streamlit, RDKit, scikit-learn, Plotly and PubChem. "
+            "Guests need no account; signing in only saves your work to your own account.</p>",
+            classes="",
+        ),
     )
-    install_col, about_col = st.columns([1.1, 1], gap="medium")
-    with install_col:
-        ui.html(
-            st,
-            ui.card(
-                "Add to your home screen",
-                "<ol class='dl-muted' style='padding-left:18px;line-height:1.75'>"
-                "<li>Open the public app on any device — phone, tablet or computer.</li>"
-                "<li><b>iPhone or iPad (Safari):</b> tap Share, then “Add to Home Screen”.</li>"
-                "<li><b>Android (Chrome):</b> open the menu, then “Install app” or “Add to Home screen”.</li>"
-                "<li><b>Desktop (Chrome or Edge):</b> use the install icon in the address bar.</li>"
-                "</ol>"
-                "<p class='dl-muted'>This is a web app you can install (a PWA), not a native Android or "
-                "iOS app, and it is not in an app store. The installed icon still needs the network, "
-                "because every page is rendered by the server. For a no-network demo, run the offline "
-                "copy on the laptop.</p>",
-                classes="",
-            ),
-        )
-    with about_col:
-        ui.html(
-            st,
-            ui.card(
-                "About the project",
-                "<p class='dl-muted'>DrugLens AI was built for the Science Beyond Boundaries competition, "
-                "on the theme “AI in drug discovery”. It is a first-year AI &amp; ML student project, and "
-                "the code is written to be read: every module says what it does in plain language.</p>"
-                "<p class='dl-muted'>Built with Python, Streamlit, RDKit, scikit-learn, Plotly and PubChem. "
-                "Guests need no account; signing in only saves your work to your own account.</p>",
-                classes="",
-            ),
-        )
 
     ui.html(
         st,
@@ -3070,7 +3068,6 @@ def page_saved_work(theme: str) -> None:
                 "batch rows and Lab Tools inputs kept for another device or another day.",
             ),
         )
-        saving.login_block("saved")
         ui.html(st, ui.note(saving.ACCOUNT_NOTE))
         ui.html(st, ui.note(saving.STORE_PRIVACY))
         return
@@ -3318,18 +3315,6 @@ def main() -> None:
             key="presentation",
             help="Larger text and a simpler layout for a projector or phone.",
         )
-        with st.expander("Install on this device"):
-            ui.html(
-                st,
-                '<p class="dl-muted">This is a web app you can install (a PWA). It is not a '
-                "native Android or iOS app, and it is not in an app store.</p>"
-                '<p class="dl-muted"><b>Android or desktop Chrome:</b> open the browser menu and '
-                "choose “Install app” or “Add to Home screen”.<br>"
-                "<b>iPhone or iPad Safari:</b> tap Share, then “Add to Home Screen”.<br>"
-                "<b>Offline demo:</b> the installed icon still needs the network, because every "
-                "page is computed by the server. For a no-network demo, run the offline copy "
-                "(run_offline.bat) on the laptop.</p>",
-            )
         ui.html(st, '<div class="dl-side-label">Status</div>')
         if models_ready():
             summary = summary_data()
@@ -3364,8 +3349,8 @@ def main() -> None:
     theme = "dark" if st.session_state.get("dark_mode") else "light"
     presentation = bool(st.session_state.get("presentation"))
     ui.inject(st, theme, presentation)
-    pwa_head()
     page_transition(page)
+    close_sidebar_once()
 
     if models_ready():
         model_bundle()  # warm the 12 models once per session

@@ -619,7 +619,7 @@ table.dl-table td {
 }
 table.dl-table tr:last-child td { border-bottom: none; }
 table.dl-table tbody tr:hover td { background: var(--dl-hover); }
-table.dl-table td.num, table.dl-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.dl-table td.num, table.dl-table th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 table.dl-table td.mono, table.dl-table th.mono { font-family: ui-monospace, monospace; font-size: 12px; }
 table.dl-table.dl-compact td { padding: 7px 10px; }
 /* Assay codes such as NR-ER-LBD must not break in the middle of a word. */
