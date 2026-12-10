@@ -330,25 +330,42 @@ _GLOSSARY_JS = r"""
 (function () {
   var doc, win;
   try { doc = window.parent.document; win = window.parent; } catch (e) { return; }
+  if (!doc || !doc.body) { return; }
+
   var TERMS = __TERMS__;
 
-  // ---------- styles, added once ----------
+  // ---------- lookups ----------
+  var byLower = {};
+  var keys = Object.keys(TERMS);
+  for (var i = 0; i < keys.length; i++) {
+    byLower[keys[i].toLowerCase()] = TERMS[keys[i]];
+  }
+  keys.sort(function (a, b) { return b.length - a.length; });
+
+  function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  var pattern = new RegExp('(?<![\\w-])(' + keys.map(esc).join('|') + ')(?![\\w-])', 'gi');
+
+  // This script NEVER changes the page. It only reads the text under the
+  // pointer, so React (which owns the page) can remove and rebuild any part of
+  // it without an error. The dotted line comes from the browser's Highlight
+  // API, which paints a mark over text without adding elements.
+
+  // ---------- styles, added once, outside React's area ----------
   if (!doc.getElementById('dl-glossary-style')) {
     var style = doc.createElement('style');
     style.id = 'dl-glossary-style';
     style.textContent = [
-      '.dl-term{border-bottom:1px dotted currentColor;cursor:help;',
-      '  -webkit-tap-highlight-color:transparent}',
-      '.dl-term:hover,.dl-term:focus{background:rgba(45,212,191,.18);outline:none}',
+      '::highlight(dl-term){text-decoration:underline dotted currentColor;',
+      '  text-underline-offset:3px;background-color:rgba(45,212,191,.10)}',
       '.dl-tip{position:fixed;z-index:2147483000;max-width:320px;padding:10px 12px;',
       '  border-radius:9px;background:#0b151d;color:#e9f5f2;border:1px solid #2dd4bf;',
       '  box-shadow:0 10px 28px rgba(0,0,0,.38);pointer-events:none;text-align:left;',
       '  font:400 13px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;white-space:normal}',
       '.dl-tip[hidden]{display:none}',
       '.dl-tip b{color:#5eead4;display:block;margin-bottom:2px;font-weight:600}',
-      '@media (max-width:767px){.dl-tip{max-width:min(320px,calc(100vw - 24px));font-size:13px}}'
+      '@media (max-width:767px){.dl-tip{max-width:min(320px,calc(100vw - 24px));font-size:13.5px}}'
     ].join('');
-    doc.head.appendChild(style);
+    (doc.head || doc.documentElement).appendChild(style);
   }
 
   // ---------- one tooltip box for the whole page ----------
@@ -362,148 +379,193 @@ _GLOSSARY_JS = r"""
     (doc.body || doc.documentElement).appendChild(tip);
   }
 
-  function show(el) {
-    var meaning = el.getAttribute('data-tip');
-    if (!meaning) { return; }
-    tip.innerHTML = '';
-    var head = doc.createElement('b');
-    head.textContent = el.getAttribute('data-term') || el.textContent;
-    tip.appendChild(head);
-    tip.appendChild(doc.createTextNode(meaning));
+  function show(word, meaning, rect) {
+    var key = word + '|' + meaning;
+    if (tip.getAttribute('data-for') !== key) {
+      tip.innerHTML = '';
+      var head = doc.createElement('b');
+      head.textContent = word;
+      tip.appendChild(head);
+      tip.appendChild(doc.createTextNode(meaning));
+      tip.setAttribute('data-for', key);
+    }
     tip.hidden = false;
     tip.style.left = '0px';
     tip.style.top = '0px';
-    var box = el.getBoundingClientRect();
     var tw = tip.offsetWidth;
     var th = tip.offsetHeight;
     var vw = win.innerWidth || doc.documentElement.clientWidth;
-    var left = Math.min(Math.max(8, box.left + box.width / 2 - tw / 2), vw - tw - 8);
-    var top = box.top - th - 10;
-    if (top < 8) { top = box.bottom + 10; }
+    var vh = win.innerHeight || doc.documentElement.clientHeight;
+    var left = rect.left + rect.width / 2 - tw / 2;
+    left = Math.min(Math.max(8, left), Math.max(8, vw - tw - 8));
+    var top = rect.top - th - 10;
+    if (top < 8) { top = rect.bottom + 12; }
+    if (top + th > vh - 8) { top = Math.max(8, vh - th - 8); }
     tip.style.left = Math.round(left) + 'px';
     tip.style.top = Math.round(top) + 'px';
   }
 
-  function hide() { tip.hidden = true; }
-
-  // ---------- mark the words ----------
-  var byLower = {};
-  var keys = Object.keys(TERMS);
-  for (var i = 0; i < keys.length; i++) { byLower[keys[i].toLowerCase()] = TERMS[keys[i]]; }
-  keys.sort(function (a, b) { return b.length - a.length; });
-  function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
-  var pattern = new RegExp('(?<![\\w-])(' + keys.map(esc).join('|') + ')(?![\\w-])', 'gi');
-  var SKIP = 'SCRIPT,STYLE,CODE,PRE,BUTTON,A,INPUT,TEXTAREA,SELECT,OPTION,LABEL,IFRAME,.dl-term,.dl-tip,[data-testid="stToolbar"],[data-testid="stStatusWidget"]';
-
-  function wrapNode(node) {
-    var text = node.nodeValue;
-    var last = 0;
-    var frag = null;
-    var m;
-    pattern.lastIndex = 0;
-    while ((m = pattern.exec(text)) !== null) {
-      var meaning = byLower[m[0].toLowerCase()];
-      if (!meaning) { continue; }
-      if (!frag) { frag = doc.createDocumentFragment(); }
-      if (m.index > last) { frag.appendChild(doc.createTextNode(text.slice(last, m.index))); }
-      var span = doc.createElement('span');
-      span.className = 'dl-term';
-      span.setAttribute('data-term', m[0]);
-      span.setAttribute('data-tip', meaning);
-      span.setAttribute('tabindex', '0');
-      span.setAttribute('role', 'note');
-      span.setAttribute('aria-label', m[0] + ': ' + meaning);
-      span.textContent = m[0];
-      frag.appendChild(span);
-      last = m.index + m[0].length;
-    }
-    if (frag) {
-      if (last < text.length) { frag.appendChild(doc.createTextNode(text.slice(last))); }
-      if (node.parentNode) { node.parentNode.replaceChild(frag, node); }
-    }
+  function hide() {
+    if (!tip.hidden) { tip.hidden = true; }
+    if (doc.documentElement) { doc.documentElement.style.cursor = ''; }
   }
 
-  var scanning = false;
-  function scan() {
-    if (scanning) { return; }
-    scanning = true;
+  // ---------- what word is under this point ----------
+  var SKIP = 'SCRIPT,STYLE,CODE,PRE,TEXTAREA,INPUT,SELECT,OPTION,.dl-tip';
+
+  function caretAt(x, y) {
+    var r = null;
     try {
-      var roots = [
-        doc.querySelector('[data-testid="stMainBlockContainer"]'),
-        doc.querySelector('[data-testid="stSidebar"]')
-      ];
-      for (var r = 0; r < roots.length; r++) {
-        var root = roots[r];
-        if (!root) { continue; }
-        var walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-          acceptNode: function (node) {
-            if (!node.nodeValue || node.nodeValue.trim().length < 2) {
-              return NodeFilter.FILTER_REJECT;
-            }
-            var parent = node.parentElement;
-            if (!parent || parent.closest(SKIP)) { return NodeFilter.FILTER_REJECT; }
-            return NodeFilter.FILTER_ACCEPT;
-          }
-        });
-        var nodes = [];
-        var current;
-        while ((current = walker.nextNode())) { nodes.push(current); }
-        for (var n = 0; n < nodes.length; n++) { wrapNode(nodes[n]); }
+      if (doc.caretRangeFromPoint) {
+        r = doc.caretRangeFromPoint(x, y);
+      } else if (doc.caretPositionFromPoint) {
+        var p = doc.caretPositionFromPoint(x, y);
+        if (p && p.offsetNode) {
+          r = doc.createRange();
+          r.setStart(p.offsetNode, p.offset || 0);
+          r.collapse(true);
+        }
       }
-    } finally {
-      scanning = false;
+    } catch (e) { return null; }
+    if (!r || !r.startContainer || r.startContainer.nodeType !== 3) { return null; }
+    var node = r.startContainer;
+    var parent = node.parentElement;
+    if (!parent || !parent.closest) { return null; }
+    if (parent.closest(SKIP)) { return null; }
+    return { node: node, offset: r.startOffset };
+  }
+
+  function termAt(x, y) {
+    var hit = caretAt(x, y);
+    if (!hit) { return null; }
+    var text = hit.node.nodeValue || '';
+    if (text.length < 2) { return null; }
+    // A caret sits between two letters, so try both sides of it.
+    var spots = [hit.offset, hit.offset - 1];
+    for (var s = 0; s < spots.length; s++) {
+      var idx = spots[s];
+      if (idx < 0 || idx >= text.length) { continue; }
+      pattern.lastIndex = 0;
+      var m;
+      while ((m = pattern.exec(text)) !== null) {
+        var start = m.index;
+        var end = start + m[0].length;
+        if (idx < start || idx >= end) { continue; }
+        var meaning = byLower[m[0].toLowerCase()];
+        if (!meaning) { continue; }
+        var rr = doc.createRange();
+        rr.setStart(hit.node, start);
+        rr.setEnd(hit.node, end);
+        var rect = rr.getBoundingClientRect();
+        if (!rect || (!rect.width && !rect.height)) { continue; }
+        return { word: m[0], meaning: meaning, rect: rect };
+      }
     }
+    return null;
   }
 
-  scan();
+  // ---------- dotted underline, painted without touching the page ----------
+  var canHighlight = !!(win.CSS && win.CSS.highlights && win.Highlight);
+  var paintTimer = null;
+
+  function paint() {
+    if (!canHighlight) { return; }
+    var ranges = [];
+    var roots = [
+      doc.querySelector('[data-testid="stMainBlockContainer"]'),
+      doc.querySelector('[data-testid="stSidebar"]')
+    ];
+    for (var r = 0; r < roots.length; r++) {
+      var root = roots[r];
+      if (!root) { continue; }
+      var walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (node) {
+          if (!node.nodeValue || node.nodeValue.length < 2) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          var p = node.parentElement;
+          if (!p || !p.closest || p.closest(SKIP)) { return NodeFilter.FILTER_REJECT; }
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      var node;
+      while ((node = walker.nextNode())) {
+        var text = node.nodeValue;
+        pattern.lastIndex = 0;
+        var m;
+        while ((m = pattern.exec(text)) !== null) {
+          if (!byLower[m[0].toLowerCase()]) { continue; }
+          var rr = doc.createRange();
+          rr.setStart(node, m.index);
+          rr.setEnd(node, m.index + m[0].length);
+          ranges.push(rr);
+        }
+      }
+    }
+    try {
+      var hl = new win.Highlight();
+      for (var k = 0; k < ranges.length; k++) { hl.add(ranges[k]); }
+      win.CSS.highlights.set('dl-term', hl);
+    } catch (e) { canHighlight = false; }
+  }
+
+  function paintSoon() {
+    if (paintTimer) { return; }
+    paintTimer = win.setTimeout(function () {
+      paintTimer = null;
+      paint();
+    }, 350);
+  }
+
+  paint();
   var tries = 0;
-  var warm = setInterval(function () {
+  var warm = win.setInterval(function () {
     tries += 1;
-    scan();
-    if (tries > 14) { clearInterval(warm); }
-  }, 600);
+    paint();
+    if (tries > 14) { win.clearInterval(warm); }
+  }, 700);
 
-  var debounce = null;
   try {
-    var observer = new MutationObserver(function () {
-      clearTimeout(debounce);
-      debounce = setTimeout(scan, 450);
+    var observer = new MutationObserver(paintSoon);
+    observer.observe(doc.body, { childList: true, subtree: true, characterData: true });
+  } catch (e) { /* older browser: the timed paint above still works */ }
+
+  // ---------- mouse: show on hover, hide when it moves away ----------
+  var lastX = 0, lastY = 0, frame = 0;
+
+  doc.addEventListener('mousemove', function (e) {
+    lastX = e.clientX;
+    lastY = e.clientY;
+    if (frame) { return; }
+    frame = win.requestAnimationFrame(function () {
+      frame = 0;
+      var hit = termAt(lastX, lastY);
+      if (hit) {
+        show(hit.word, hit.meaning, hit.rect);
+        if (doc.documentElement) { doc.documentElement.style.cursor = 'help'; }
+      } else {
+        hide();
+      }
     });
-    observer.observe(doc.body, { childList: true, subtree: true });
-  } catch (e) { /* older browser: the timed scan above still works */ }
-
-  // ---------- show and hide ----------
-  function termOf(target) {
-    return target && target.closest ? target.closest('.dl-term') : null;
-  }
-
-  doc.addEventListener('mouseover', function (e) {
-    var el = termOf(e.target);
-    if (el) { show(el); }
   }, true);
 
-  doc.addEventListener('mouseout', function (e) {
-    var el = termOf(e.target);
-    if (el && !el.contains(e.relatedTarget)) { hide(); }
-  }, true);
+  doc.addEventListener('mouseleave', hide, true);
 
-  doc.addEventListener('focusin', function (e) {
-    var el = termOf(e.target);
-    if (el) { show(el); }
-  }, true);
-
-  doc.addEventListener('focusout', function (e) {
-    if (termOf(e.target)) { hide(); }
-  }, true);
-
-  // A tap shows one meaning. A tap anywhere else hides it (phones and tablets).
+  // ---------- phone: a tap shows one meaning, another tap hides it ----------
   doc.addEventListener('touchstart', function (e) {
-    var el = termOf(e.target);
-    if (el) { show(el); } else { hide(); }
-  }, { passive: true });
+    var t = e.touches && e.touches[0];
+    if (!t) { return; }
+    var hit = termAt(t.clientX, t.clientY);
+    if (hit) { show(hit.word, hit.meaning, hit.rect); } else { hide(); }
+  }, { passive: true, capture: true });
 
   doc.addEventListener('click', function (e) {
-    if (!termOf(e.target)) { hide(); }
+    if (e.detail === 0) { return; }
+    if (!termAt(e.clientX, e.clientY)) { hide(); }
+  }, true);
+
+  doc.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { hide(); }
   }, true);
 
   doc.addEventListener('scroll', hide, true);
