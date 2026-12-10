@@ -321,9 +321,15 @@ button.round{font-size:19px;font-weight:500;padding:0;}
   <button id="dl-spin" type="button" aria-pressed="true">Pause rotation</button>
 </div>
 <div class="hint">Drag to rotate \u00b7 scroll or pinch to zoom gently (about 4% per step)</div>
-<!-- Load 3Dmol.js from our own static folder first: it sets the $3Dmol global that
-     py3Dmol then reuses, and it means the viewer works with no internet. -->
+<!-- Try our own static copy first (offline use). Streamlit Community Cloud does
+     not serve ./static, so if the global is still missing, load the same
+     version from the public CDN that py3Dmol uses. -->
 <script src="/app/static/3Dmol-min.js"></script>
+<script>
+if (!window.$3Dmol) {
+  document.write('<script src="https://cdn.jsdelivr.net/npm/3dmol@3.0.0/build/3Dmol-min.js"></' + 'script>');
+}
+</script>
 __VIEWER__
 <script>
 (function() {
@@ -452,8 +458,8 @@ __VIEWER__
 def viewer_html(molblock: str, theme: str, height: int = 380) -> str:
     """A real 3D viewer (py3Dmol / 3Dmol.js) with gentle, bounded zoom.
 
-    3Dmol.js is loaded from our own static folder, so the viewer also works with
-    no internet connection.
+    3Dmol.js loads from our own static folder when it is served (offline use),
+    and from its public CDN when it is not (Streamlit Community Cloud).
     """
     palette = ui.colors(theme)
     view = py3Dmol.view(width=760, height=height)
@@ -467,9 +473,6 @@ def viewer_html(molblock: str, theme: str, height: int = 380) -> str:
     view.setBackgroundColor(palette["card"])
     view.zoomTo()
     viewer_markup = view._make_html()
-    viewer_markup = re.sub(
-        r'https://[^"\']*3Dmol-min\.js', "/app/static/3Dmol-min.js", viewer_markup
-    )
     viewer_markup = viewer_markup.replace("width: 760px", "width: 100%")
     uid = view.uniqueid
 
