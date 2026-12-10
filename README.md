@@ -5,8 +5,9 @@ Analyse a molecule, check its drug-likeness, and screen it against 12 Tox21
 assays with models trained on real data.
 
 - **For everyone, no account needed.** Every tool works as a guest.
-- **Installable.** It is a PWA: a web app you can install. It is **not** a native
-  Android or iOS app, and it is **not** in an app store.
+- **Sign-in is optional.** It exists only to save your work to your own account.
+  The code for it is included; it needs Auth0 and Supabase keys in the app's
+  secrets, so the public guest copy shows the sign-in button as not set up.
 - **Honest.** Predictions are for education and research screening only. Tox21
   measures cell assays, not human safety.
 
@@ -165,8 +166,9 @@ Both passed on the build reported here.
   fixed 0.5 cut-off, because Platt scaling shrinks low scores. Both effects are
   measured and both are shown; the cut-off is the user's choice, not a hidden
   default.
-- Installed-app pages still need the network: every page is rendered by the
-  server. The offline demo is the local copy.
+- The hosted copy does not serve the `static/` folder, so it uses the system
+  fonts and loads 3Dmol.js from its public CDN. The local copy uses the files in
+  `static/` and works without the network.
 
 ## Files
 
@@ -176,6 +178,6 @@ utils/                  chemistry, models, feature sets, plots, UI, auth, saved 
 assets/models/          12 compressed Random Forests (about 64 MB)
 assets/results/         real metrics, probabilities, calibration, thresholds, importances
 assets/data/            tox21_clean.csv.gz (exact Tox21 match) and examples.json
-static/                 PWA manifest, icons, service worker, 3Dmol.js, local fonts
+static/                 3Dmol.js, local fonts, icons (used by the local copy only)
 db/schema.sql           saved_work table, no public access (unused as a guest site)
 ```
