@@ -1,0 +1,128 @@
+{
+  "raw_rows": 7831,
+  "source": "https://deepchemdata.s3-us-west-1.amazonaws.com/datasets/tox21.csv.gz",
+  "invalid_smiles_rows": 11,
+  "duplicate_rows": 0,
+  "rows_without_any_label": 0,
+  "clean_rows": 7820,
+  "unique_scaffolds": 2322,
+  "endpoints": [
+    "NR-AR",
+    "NR-AR-LBD",
+    "NR-AhR",
+    "NR-Aromatase",
+    "NR-ER",
+    "NR-ER-LBD",
+    "NR-PPAR-gamma",
+    "SR-ARE",
+    "SR-ATAD5",
+    "SR-HSE",
+    "SR-MMP",
+    "SR-p53"
+  ],
+  "label_balance": {
+    "NR-AR": {
+      "labelled": 7255,
+      "positive": 307,
+      "negative": 6948,
+      "positive_rate": 0.04231564438318401
+    },
+    "NR-AR-LBD": {
+      "labelled": 6748,
+      "positive": 237,
+      "negative": 6511,
+      "positive_rate": 0.035121517486662715
+    },
+    "NR-AhR": {
+      "labelled": 6539,
+      "positive": 767,
+      "negative": 5772,
+      "positive_rate": 0.1172962226640159
+    },
+    "NR-Aromatase": {
+      "labelled": 5813,
+      "positive": 300,
+      "negative": 5513,
+      "positive_rate": 0.05160846378806124
+    },
+    "NR-ER": {
+      "labelled": 6183,
+      "positive": 791,
+      "negative": 5392,
+      "positive_rate": 0.1279314248746563
+    },
+    "NR-ER-LBD": {
+      "labelled": 6945,
+      "positive": 349,
+      "negative": 6596,
+      "positive_rate": 0.05025197984161267
+    },
+    "NR-PPAR-gamma": {
+      "labelled": 6441,
+      "positive": 186,
+      "negative": 6255,
+      "positive_rate": 0.02887750349324639
+    },
+    "SR-ARE": {
+      "labelled": 5824,
+      "positive": 941,
+      "negative": 4883,
+      "positive_rate": 0.1615728021978022
+    },
+    "SR-ATAD5": {
+      "labelled": 7062,
+      "positive": 263,
+      "negative": 6799,
+      "positive_rate": 0.037241574624752194
+    },
+    "SR-HSE": {
+      "labelled": 6460,
+      "positive": 372,
+      "negative": 6088,
+      "positive_rate": 0.057585139318885446
+    },
+    "SR-MMP": {
+      "labelled": 5803,
+      "positive": 917,
+      "negative": 4886,
+      "positive_rate": 0.158021712907117
+    },
+    "SR-p53": {
+      "labelled": 6764,
+      "positive": 422,
+      "negative": 6342,
+      "positive_rate": 0.062389118864577174
+    }
+  },
+  "feature_set": {
+    "name": "morgan2_maccs_desc",
+    "morgan_radius": 2,
+    "morgan_bits": 2048,
+    "descriptors": [
+      "MolWt",
+      "MolLogP",
+      "TPSA",
+      "NumHDonors",
+      "NumHAcceptors",
+      "NumRotatableBonds",
+      "RingCount"
+    ],
+    "total_features": 2222,
+    "feature_names_head": [
+      "morgan_0",
+      "morgan_1",
+      "morgan_2"
+    ]
+  },
+  "split": {
+    "method": "scaffold split (Bemis-Murcko scaffolds grouped, largest groups to train)",
+    "seed": 42,
+    "train_molecules": 6256,
+    "valid_molecules": 782,
+    "test_molecules": 782,
+    "train_scaffolds": 1535,
+    "valid_scaffolds": 414,
+    "test_scaffolds": 375
+  },
+  "skipped_endpoints": []
+}

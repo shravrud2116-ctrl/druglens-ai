@@ -1,0 +1,28 @@
+# Keep the public app warm so it does not sleep during a demo day.
+#
+# Streamlit Community Cloud sleeps an app after 12 hours with no traffic.
+# This job visits the health endpoint every 6 hours. It sends no user data and
+# stores nothing: it is one HTTP GET with no identifiers.
+#
+# Set the app URL once: GitHub -> Settings -> Secrets and variables -> Actions ->
+# Variables -> New repository variable named DRUGLENS_APP_URL, for example
+# https://druglens-ai.streamlit.app
+
+name: keepalive
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wake the app
+        run: |
+          url="${DRUGLENS_APP_URL:-https://druglens-ai.streamlit.app}"
+          echo "Checking $url"
+          curl -sS -o /dev/null -w "health %{http_code} in %{time_total}s\n" --max-time 90 "$url/_stcore/health" || true
+        env:
+          DRUGLENS_APP_URL: ${{ vars.DRUGLENS_APP_URL }}

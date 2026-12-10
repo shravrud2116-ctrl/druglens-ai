@@ -1,0 +1,110 @@
+{
+  "NR-AR": {
+    "desc_MolWt": 0.021135808738725875,
+    "desc_MolLogP": 0.014582992472973698,
+    "desc_TPSA": 0.012965767228475972,
+    "desc_NumHDonors": 0.006765794244643423,
+    "desc_NumHAcceptors": 0.007813573086424845,
+    "desc_NumRotatableBonds": 0.008721928197168202,
+    "desc_RingCount": 0.017506546559067585
+  },
+  "NR-AR-LBD": {
+    "desc_MolWt": 0.019512994214251875,
+    "desc_MolLogP": 0.011714117944131932,
+    "desc_TPSA": 0.010940383254759156,
+    "desc_NumHDonors": 0.004056518234759441,
+    "desc_NumHAcceptors": 0.006506022131875864,
+    "desc_NumRotatableBonds": 0.006145411680917747,
+    "desc_RingCount": 0.02628714599421576
+  },
+  "NR-AhR": {
+    "desc_MolWt": 0.019199036481769887,
+    "desc_MolLogP": 0.02264742218031766,
+    "desc_TPSA": 0.015067376102072453,
+    "desc_NumHDonors": 0.006724472215543531,
+    "desc_NumHAcceptors": 0.009039674101156771,
+    "desc_NumRotatableBonds": 0.009710193319374213,
+    "desc_RingCount": 0.013503231833382019
+  },
+  "NR-Aromatase": {
+    "desc_MolWt": 0.036930250346664174,
+    "desc_MolLogP": 0.044937432359438846,
+    "desc_TPSA": 0.0136665194829281,
+    "desc_NumHDonors": 0.006155251599002571,
+    "desc_NumHAcceptors": 0.009007377951443449,
+    "desc_NumRotatableBonds": 0.016599445135764657,
+    "desc_RingCount": 0.01615979743541948
+  },
+  "NR-ER": {
+    "desc_MolWt": 0.028239418751767834,
+    "desc_MolLogP": 0.029418838226685486,
+    "desc_TPSA": 0.014875854938424615,
+    "desc_NumHDonors": 0.006410580610178809,
+    "desc_NumHAcceptors": 0.009732576813114673,
+    "desc_NumRotatableBonds": 0.01312246708649444,
+    "desc_RingCount": 0.012936807654579436
+  },
+  "NR-ER-LBD": {
+    "desc_MolWt": 0.032656119498842395,
+    "desc_MolLogP": 0.024842512794555637,
+    "desc_TPSA": 0.012245090791701945,
+    "desc_NumHDonors": 0.0068694795640701104,
+    "desc_NumHAcceptors": 0.008507810210235629,
+    "desc_NumRotatableBonds": 0.010824002232342146,
+    "desc_RingCount": 0.01273150294814625
+  },
+  "NR-PPAR-gamma": {
+    "desc_MolWt": 0.03973959996041742,
+    "desc_MolLogP": 0.032113053251142706,
+    "desc_TPSA": 0.016551354873715472,
+    "desc_NumHDonors": 0.008854139201301318,
+    "desc_NumHAcceptors": 0.009901325857897495,
+    "desc_NumRotatableBonds": 0.012643510278825706,
+    "desc_RingCount": 0.009515573117960434
+  },
+  "SR-ARE": {
+    "desc_MolWt": 0.03340336452260411,
+    "desc_MolLogP": 0.03261376162328265,
+    "desc_TPSA": 0.01747211313786819,
+    "desc_NumHDonors": 0.007271186771511978,
+    "desc_NumHAcceptors": 0.011382644815887185,
+    "desc_NumRotatableBonds": 0.010991472883301146,
+    "desc_RingCount": 0.012654314655696476
+  },
+  "SR-ATAD5": {
+    "desc_MolWt": 0.03406537337125675,
+    "desc_MolLogP": 0.023279324797301354,
+    "desc_TPSA": 0.01952332003804278,
+    "desc_NumHDonors": 0.006116777287853978,
+    "desc_NumHAcceptors": 0.01262935209210099,
+    "desc_NumRotatableBonds": 0.011740783720701293,
+    "desc_RingCount": 0.010602660521112677
+  },
+  "SR-HSE": {
+    "desc_MolWt": 0.030967176042233455,
+    "desc_MolLogP": 0.03671361343772969,
+    "desc_TPSA": 0.018102844402695925,
+    "desc_NumHDonors": 0.007061675839816336,
+    "desc_NumHAcceptors": 0.009859367333377955,
+    "desc_NumRotatableBonds": 0.013316684683387512,
+    "desc_RingCount": 0.010137924078027964
+  },
+  "SR-MMP": {
+    "desc_MolWt": 0.03330244094629057,
+    "desc_MolLogP": 0.04598924507720415,
+    "desc_TPSA": 0.013069658696097443,
+    "desc_NumHDonors": 0.006354367377459725,
+    "desc_NumHAcceptors": 0.008331561855970742,
+    "desc_NumRotatableBonds": 0.010665334416156967,
+    "desc_RingCount": 0.014108952688762966
+  },
+  "SR-p53": {
+    "desc_MolWt": 0.03387669299263786,
+    "desc_MolLogP": 0.02554806940887546,
+    "desc_TPSA": 0.017544858710352232,
+    "desc_NumHDonors": 0.00858922811904414,
+    "desc_NumHAcceptors": 0.011029376072387466,
+    "desc_NumRotatableBonds": 0.010405514523026342,
+    "desc_RingCount": 0.0176920568919779
+  }
+}

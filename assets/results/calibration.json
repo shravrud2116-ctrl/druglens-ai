@@ -1,0 +1,650 @@
+{
+  "platt": {
+    "NR-AR": {
+      "intercept": -1.7106830125925574,
+      "slope": 0.7080854583826075,
+      "brier_before": 0.033634507361044036,
+      "brier_after": 0.027581280727373324,
+      "logloss_before": 0.16323771718972008,
+      "logloss_after": 0.13895929092299344
+    },
+    "NR-AR-LBD": {
+      "intercept": -0.7825375751312167,
+      "slope": 0.9050392002336606,
+      "brier_before": 0.021122147540322312,
+      "brier_after": 0.01801815954539762,
+      "logloss_before": 0.1169342635148429,
+      "logloss_after": 0.1045715827064992
+    },
+    "NR-AhR": {
+      "intercept": -0.761660176269245,
+      "slope": 1.122680744968031,
+      "brier_before": 0.05012273791129191,
+      "brier_after": 0.04797425128584055,
+      "logloss_before": 0.1866579892428382,
+      "logloss_after": 0.1782141358663263
+    },
+    "NR-Aromatase": {
+      "intercept": -1.0568050280769867,
+      "slope": 0.8059419454062079,
+      "brier_before": 0.03700734103765806,
+      "brier_after": 0.03373061504917353,
+      "logloss_before": 0.1419714170861708,
+      "logloss_after": 0.12972107620806517
+    },
+    "NR-ER": {
+      "intercept": -1.0921067063871353,
+      "slope": 0.6210257525681314,
+      "brier_before": 0.09494829826843125,
+      "brier_after": 0.08363501057002884,
+      "logloss_before": 0.3424692068206977,
+      "logloss_after": 0.3058222323145778
+    },
+    "NR-ER-LBD": {
+      "intercept": -1.2179257243225037,
+      "slope": 0.7982671986880076,
+      "brier_before": 0.035916402454603515,
+      "brier_after": 0.03528377232657371,
+      "logloss_before": 0.202772890654557,
+      "logloss_after": 0.1881700747853514
+    },
+    "NR-PPAR-gamma": {
+      "intercept": 0.2673052731140279,
+      "slope": 1.2184589895174847,
+      "brier_before": 0.026982858922683164,
+      "brier_after": 0.026208269192013824,
+      "logloss_before": 0.13616029946268615,
+      "logloss_after": 0.13888399885254296
+    },
+    "SR-ARE": {
+      "intercept": -0.29558518919123344,
+      "slope": 1.2576900484340194,
+      "brier_before": 0.10503891503380669,
+      "brier_after": 0.10150063347010561,
+      "logloss_before": 0.34584639226900077,
+      "logloss_after": 0.3399897653515295
+    },
+    "SR-ATAD5": {
+      "intercept": -0.7715350244624722,
+      "slope": 0.9182468484171296,
+      "brier_before": 0.0250228814563708,
+      "brier_after": 0.023605307566792477,
+      "logloss_before": 0.10651575669984813,
+      "logloss_after": 0.09696871061528028
+    },
+    "SR-HSE": {
+      "intercept": -0.8777729621440893,
+      "slope": 0.9998630625777507,
+      "brier_before": 0.04739477608661122,
+      "brier_after": 0.04491588041973375,
+      "logloss_before": 0.2056825729449942,
+      "logloss_after": 0.18889545523149104
+    },
+    "SR-MMP": {
+      "intercept": -0.14595903347771605,
+      "slope": 1.2681460589941815,
+      "brier_before": 0.05952002350398005,
+      "brier_after": 0.055670271173856735,
+      "logloss_before": 0.2121320130610963,
+      "logloss_after": 0.19414183014283234
+    },
+    "SR-p53": {
+      "intercept": -0.05640064561240053,
+      "slope": 1.302063066969418,
+      "brier_before": 0.04370641346011669,
+      "brier_after": 0.04079729325493852,
+      "logloss_before": 0.16600024829218843,
+      "logloss_after": 0.1500772259690599
+    }
+  },
+  "isotonic": {
+    "NR-AR": {
+      "brier_before": 0.033634507361044036,
+      "brier_after": 0.029022961782308395
+    },
+    "NR-AR-LBD": {
+      "brier_before": 0.021122147540322312,
+      "brier_after": 0.019489712296980974
+    },
+    "NR-AhR": {
+      "brier_before": 0.05012273791129191,
+      "brier_after": 0.046040027054799405
+    },
+    "NR-Aromatase": {
+      "brier_before": 0.03700734103765806,
+      "brier_after": 0.03380392714317075
+    },
+    "NR-ER": {
+      "brier_before": 0.09494829826843125,
+      "brier_after": 0.08399278235576288
+    },
+    "NR-ER-LBD": {
+      "brier_before": 0.035916402454603515,
+      "brier_after": 0.03603938448635951
+    },
+    "NR-PPAR-gamma": {
+      "brier_before": 0.026982858922683164,
+      "brier_after": 0.02716034188612084
+    },
+    "SR-ARE": {
+      "brier_before": 0.10503891503380669,
+      "brier_after": 0.10317079643701448
+    },
+    "SR-ATAD5": {
+      "brier_before": 0.0250228814563708,
+      "brier_after": 0.024459930802529912
+    },
+    "SR-HSE": {
+      "brier_before": 0.04739477608661122,
+      "brier_after": 0.04471371147260767
+    },
+    "SR-MMP": {
+      "brier_before": 0.05952002350398005,
+      "brier_after": 0.05876145560056749
+    },
+    "SR-p53": {
+      "brier_before": 0.04370641346011669,
+      "brier_after": 0.04098363718348556
+    }
+  },
+  "adopted": true,
+  "rule": "adopt calibration only if mean test Brier score improves by at least 0.002 and no assay gets worse by more than 0.01",
+  "mean_brier_before": 0.048368108586409976,
+  "mean_brier_platt": 0.04491006204848571,
+  "mean_brier_isotonic": 0.045636555708475655,
+  "mean_logloss_before": 0.19386506393655342,
+  "mean_logloss_platt": 0.1795346149138791,
+  "chosen": "platt",
+  "applied_to": "every model family, each fitted on its own validation split",
+  "reliability": {
+    "NR-AR": [
+      {
+        "mean_predicted": 0.01969749676784187,
+        "observed_rate": 0.026722925457102673,
+        "count": 711
+      },
+      {
+        "mean_predicted": 0.13015718780318122,
+        "observed_rate": 0.0,
+        "count": 14
+      },
+      {
+        "mean_predicted": 0.26087504540284995,
+        "observed_rate": 0.4,
+        "count": 5
+      },
+      {
+        "mean_predicted": 0.44872498026205165,
+        "observed_rate": 1.0,
+        "count": 1
+      }
+    ],
+    "NR-AR-LBD": [
+      {
+        "mean_predicted": 0.01799699398997409,
+        "observed_rate": 0.01524390243902439,
+        "count": 656
+      },
+      {
+        "mean_predicted": 0.14325356574619832,
+        "observed_rate": 0.0,
+        "count": 20
+      },
+      {
+        "mean_predicted": 0.2283970897794676,
+        "observed_rate": 0.2,
+        "count": 5
+      },
+      {
+        "mean_predicted": 0.3543035254104442,
+        "observed_rate": 0.0,
+        "count": 2
+      },
+      {
+        "mean_predicted": 0.45791128819352706,
+        "observed_rate": 0.0,
+        "count": 1
+      },
+      {
+        "mean_predicted": 0.5409344184248599,
+        "observed_rate": 0.5,
+        "count": 2
+      },
+      {
+        "mean_predicted": 0.6872608325433005,
+        "observed_rate": 1.0,
+        "count": 1
+      },
+      {
+        "mean_predicted": 0.7295731487059567,
+        "observed_rate": 1.0,
+        "count": 1
+      }
+    ],
+    "NR-AhR": [
+      {
+        "mean_predicted": 0.017285447139820814,
+        "observed_rate": 0.02071563088512241,
+        "count": 531
+      },
+      {
+        "mean_predicted": 0.14209922019427598,
+        "observed_rate": 0.10606060606060606,
+        "count": 66
+      },
+      {
+        "mean_predicted": 0.23756081313627042,
+        "observed_rate": 0.2962962962962963,
+        "count": 27
+      },
+      {
+        "mean_predicted": 0.3346322985915458,
+        "observed_rate": 0.5555555555555556,
+        "count": 18
+      },
+      {
+        "mean_predicted": 0.42521832594587133,
+        "observed_rate": 0.5,
+        "count": 6
+      },
+      {
+        "mean_predicted": 0.573793903349202,
+        "observed_rate": 0.8888888888888888,
+        "count": 9
+      },
+      {
+        "mean_predicted": 0.6460554010347261,
+        "observed_rate": 1.0,
+        "count": 4
+      },
+      {
+        "mean_predicted": 0.7320981205157943,
+        "observed_rate": 1.0,
+        "count": 2
+      },
+      {
+        "mean_predicted": 0.8246024903179263,
+        "observed_rate": 1.0,
+        "count": 1
+      }
+    ],
+    "NR-Aromatase": [
+      {
+        "mean_predicted": 0.026894012705269997,
+        "observed_rate": 0.022429906542056073,
+        "count": 535
+      },
+      {
+        "mean_predicted": 0.13659681507737154,
+        "observed_rate": 0.1323529411764706,
+        "count": 68
+      },
+      {
+        "mean_predicted": 0.2150191834258923,
+        "observed_rate": 0.0,
+        "count": 1
+      },
+      {
+        "mean_predicted": 0.32994297124178884,
+        "observed_rate": 0.5,
+        "count": 4
+      },
+      {
+        "mean_predicted": 0.5844777913703123,
+        "observed_rate": 1.0,
+        "count": 1
+      },
+      {
+        "mean_predicted": 0.7059426847514081,
+        "observed_rate": 1.0,
+        "count": 1
+      }
+    ],
+    "NR-ER": [
+      {
+        "mean_predicted": 0.0639399293967036,
+        "observed_rate": 0.07258064516129033,
+        "count": 372
+      },
+      {
+        "mean_predicted": 0.1330195007170887,
+        "observed_rate": 0.08755760368663594,
+        "count": 217
+      },
+      {
+        "mean_predicted": 0.23228201928195114,
+        "observed_rate": 0.22857142857142856,
+        "count": 35
+      },
+      {
+        "mean_predicted": 0.3436350404733368,
+        "observed_rate": 0.3333333333333333,
+        "count": 9
+      },
+      {
+        "mean_predicted": 0.42175829736249887,
+        "observed_rate": 1.0,
+        "count": 3
+      },
+      {
+        "mean_predicted": 0.5405715247350125,
+        "observed_rate": 0.3333333333333333,
+        "count": 3
+      },
+      {
+        "mean_predicted": 0.8084777321406723,
+        "observed_rate": 0.0,
+        "count": 1
+      }
+    ],
+    "NR-ER-LBD": [
+      {
+        "mean_predicted": 0.02383858475016732,
+        "observed_rate": 0.027982326951399118,
+        "count": 679
+      },
+      {
+        "mean_predicted": 0.13223907343378002,
+        "observed_rate": 0.25,
+        "count": 24
+      },
+      {
+        "mean_predicted": 0.25812377201807385,
+        "observed_rate": 0.4,
+        "count": 5
+      },
+      {
+        "mean_predicted": 0.39881671642626765,
+        "observed_rate": 1.0,
+        "count": 1
+      },
+      {
+        "mean_predicted": 0.4482891164218141,
+        "observed_rate": 0.0,
+        "count": 1
+      },
+      {
+        "mean_predicted": 0.6378535824933448,
+        "observed_rate": 1.0,
+        "count": 1
+      }
+    ],
+    "NR-PPAR-gamma": [
+      {
+        "mean_predicted": 0.020962172520379234,
+        "observed_rate": 0.016863406408094434,
+        "count": 593
+      },
+      {
+        "mean_predicted": 0.13840510155911542,
+        "observed_rate": 0.05128205128205128,
+        "count": 39
+      },
+      {
+        "mean_predicted": 0.24638701490336137,
+        "observed_rate": 0.08333333333333333,
+        "count": 12
+      },
+      {
+        "mean_predicted": 0.35237987730820003,
+        "observed_rate": 0.42857142857142855,
+        "count": 7
+      },
+      {
+        "mean_predicted": 0.40164014309466645,
+        "observed_rate": 0.0,
+        "count": 2
+      },
+      {
+        "mean_predicted": 0.5569135069393775,
+        "observed_rate": 0.6666666666666666,
+        "count": 3
+      },
+      {
+        "mean_predicted": 0.6383904274091918,
+        "observed_rate": 1.0,
+        "count": 2
+      },
+      {
+        "mean_predicted": 0.7490674847089336,
+        "observed_rate": 1.0,
+        "count": 1
+      },
+      {
+        "mean_predicted": 0.9999999625753825,
+        "observed_rate": 0.0,
+        "count": 1
+      }
+    ],
+    "SR-ARE": [
+      {
+        "mean_predicted": 0.032894540844742554,
+        "observed_rate": 0.051515151515151514,
+        "count": 330
+      },
+      {
+        "mean_predicted": 0.1437878996066002,
+        "observed_rate": 0.14953271028037382,
+        "count": 107
+      },
+      {
+        "mean_predicted": 0.2497974578432918,
+        "observed_rate": 0.2542372881355932,
+        "count": 59
+      },
+      {
+        "mean_predicted": 0.34884671126763933,
+        "observed_rate": 0.3333333333333333,
+        "count": 27
+      },
+      {
+        "mean_predicted": 0.44886792853709984,
+        "observed_rate": 0.2916666666666667,
+        "count": 24
+      },
+      {
+        "mean_predicted": 0.5345782250052321,
+        "observed_rate": 0.6923076923076923,
+        "count": 13
+      },
+      {
+        "mean_predicted": 0.6450043948548672,
+        "observed_rate": 0.625,
+        "count": 8
+      },
+      {
+        "mean_predicted": 0.7400119778545007,
+        "observed_rate": 1.0,
+        "count": 4
+      },
+      {
+        "mean_predicted": 0.8414637116787929,
+        "observed_rate": 1.0,
+        "count": 1
+      },
+      {
+        "mean_predicted": 0.9639045176179724,
+        "observed_rate": 1.0,
+        "count": 2
+      }
+    ],
+    "SR-ATAD5": [
+      {
+        "mean_predicted": 0.023696581426816382,
+        "observed_rate": 0.01649175412293853,
+        "count": 667
+      },
+      {
+        "mean_predicted": 0.14602496544900495,
+        "observed_rate": 0.06896551724137931,
+        "count": 29
+      },
+      {
+        "mean_predicted": 0.23055203538872807,
+        "observed_rate": 0.38461538461538464,
+        "count": 13
+      },
+      {
+        "mean_predicted": 0.3372082118501847,
+        "observed_rate": 0.5,
+        "count": 2
+      },
+      {
+        "mean_predicted": 0.44922809429523414,
+        "observed_rate": 0.5,
+        "count": 2
+      },
+      {
+        "mean_predicted": 0.866423203575644,
+        "observed_rate": 1.0,
+        "count": 1
+      }
+    ],
+    "SR-HSE": [
+      {
+        "mean_predicted": 0.030404176773120156,
+        "observed_rate": 0.019332161687170474,
+        "count": 569
+      },
+      {
+        "mean_predicted": 0.13619162051913994,
+        "observed_rate": 0.25,
+        "count": 48
+      },
+      {
+        "mean_predicted": 0.23989298274570026,
+        "observed_rate": 0.38461538461538464,
+        "count": 13
+      },
+      {
+        "mean_predicted": 0.34104955278949095,
+        "observed_rate": 0.5714285714285714,
+        "count": 7
+      },
+      {
+        "mean_predicted": 0.43848452437273033,
+        "observed_rate": 0.5,
+        "count": 2
+      },
+      {
+        "mean_predicted": 0.5528527622133892,
+        "observed_rate": 1.0,
+        "count": 2
+      },
+      {
+        "mean_predicted": 0.6494462003069537,
+        "observed_rate": 0.8,
+        "count": 5
+      },
+      {
+        "mean_predicted": 0.7326872761319343,
+        "observed_rate": 0.0,
+        "count": 2
+      },
+      {
+        "mean_predicted": 0.9608043909474968,
+        "observed_rate": 1.0,
+        "count": 1
+      }
+    ],
+    "SR-MMP": [
+      {
+        "mean_predicted": 0.02374089851800119,
+        "observed_rate": 0.01707317073170732,
+        "count": 410
+      },
+      {
+        "mean_predicted": 0.14220659591379012,
+        "observed_rate": 0.056338028169014086,
+        "count": 71
+      },
+      {
+        "mean_predicted": 0.25604789698270797,
+        "observed_rate": 0.17391304347826086,
+        "count": 46
+      },
+      {
+        "mean_predicted": 0.317991610030099,
+        "observed_rate": 0.5294117647058824,
+        "count": 17
+      },
+      {
+        "mean_predicted": 0.4426229242940574,
+        "observed_rate": 0.5333333333333333,
+        "count": 15
+      },
+      {
+        "mean_predicted": 0.5464010762115564,
+        "observed_rate": 0.7272727272727273,
+        "count": 11
+      },
+      {
+        "mean_predicted": 0.6664260177845869,
+        "observed_rate": 0.6,
+        "count": 10
+      },
+      {
+        "mean_predicted": 0.7366176216224839,
+        "observed_rate": 0.6666666666666666,
+        "count": 3
+      },
+      {
+        "mean_predicted": 0.8587081399038808,
+        "observed_rate": 1.0,
+        "count": 3
+      },
+      {
+        "mean_predicted": 0.9271289093529542,
+        "observed_rate": 1.0,
+        "count": 2
+      }
+    ],
+    "SR-p53": [
+      {
+        "mean_predicted": 0.021022143241289776,
+        "observed_rate": 0.013232514177693762,
+        "count": 529
+      },
+      {
+        "mean_predicted": 0.1359621112443084,
+        "observed_rate": 0.0851063829787234,
+        "count": 94
+      },
+      {
+        "mean_predicted": 0.2532166496518312,
+        "observed_rate": 0.2926829268292683,
+        "count": 41
+      },
+      {
+        "mean_predicted": 0.34534477474200914,
+        "observed_rate": 0.38461538461538464,
+        "count": 13
+      },
+      {
+        "mean_predicted": 0.4700250186940143,
+        "observed_rate": 0.0,
+        "count": 3
+      },
+      {
+        "mean_predicted": 0.5336525304996399,
+        "observed_rate": 0.3333333333333333,
+        "count": 3
+      },
+      {
+        "mean_predicted": 0.6028861193931881,
+        "observed_rate": 0.0,
+        "count": 1
+      },
+      {
+        "mean_predicted": 0.7559491376561155,
+        "observed_rate": 1.0,
+        "count": 1
+      },
+      {
+        "mean_predicted": 0.9480421800985311,
+        "observed_rate": 1.0,
+        "count": 1
+      }
+    ]
+  }
+}

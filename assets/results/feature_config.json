@@ -1,0 +1,81 @@
+{
+  "feature_set": "morgan2_maccs_desc",
+  "spec": {
+    "fingerprints": [
+      {
+        "type": "morgan_bits",
+        "radius": 2,
+        "n_bits": 2048
+      },
+      {
+        "type": "maccs"
+      }
+    ],
+    "descriptors": [
+      "base"
+    ]
+  },
+  "rdkit2d_keep": null,
+  "selection_rule": "highest mean 3-fold scaffold-grouped CV ROC-AUC; validation breaks ties within 0.002",
+  "searched_setup": {
+    "feature_set": "morgan2_maccs_desc",
+    "model_candidate": "rf_sqrt_300",
+    "model_family": "RandomForest",
+    "model_params": {
+      "n_estimators": 300,
+      "max_features": "sqrt",
+      "min_samples_leaf": 1,
+      "class_weight": "balanced",
+      "n_jobs": -1,
+      "random_state": 42
+    },
+    "cv_means": {
+      "rf_sqrt_500": 0.81710025,
+      "rf_maxfeat_0.1": 0.8158386944444445,
+      "rf_sqrt_300": 0.8157283611111111,
+      "morgan2_maccs_desc": 0.8157283611111111,
+      "rf_balanced_subsample": 0.8146470555555556,
+      "rf_sqrt_300_leaf2": 0.8143508055555555,
+      "lightgbm_300": 0.8032111944444444,
+      "extra_trees_300": 0.8006880555555556,
+      "xgboost_300_d5": 0.8001328055555555,
+      "xgboost_500_d3": 0.7982991666666667,
+      "logistic_regression": 0.6955752777777778
+    },
+    "validation_means": {
+      "rf_sqrt_500": 0.8218449191493077,
+      "rf_maxfeat_0.1": 0.8157741999666906,
+      "rf_sqrt_300": 0.8221041333858032
+    }
+  },
+  "adopted": true,
+  "deployed": {
+    "feature_set": "morgan2_maccs_desc",
+    "spec": {
+      "fingerprints": [
+        {
+          "type": "morgan_bits",
+          "radius": 2,
+          "n_bits": 2048
+        },
+        {
+          "type": "maccs"
+        }
+      ],
+      "descriptors": [
+        "base"
+      ]
+    },
+    "rdkit2d_keep": null,
+    "model_family": "RandomForest",
+    "model_params": {
+      "n_estimators": 300,
+      "max_features": "sqrt",
+      "min_samples_leaf": 1,
+      "class_weight": "balanced",
+      "n_jobs": -1,
+      "random_state": 42
+    }
+  },
+  "width": 2222
+}

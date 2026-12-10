@@ -1,0 +1,52 @@
+[
+  {
+    "model": "RandomForest",
+    "endpoints_evaluated": 12,
+    "mean_roc_auc": 0.7944141623830044,
+    "median_roc_auc": 0.8106457229969857,
+    "mean_accuracy": 0.9463846132143638,
+    "mean_precision": 0.6938269704433497,
+    "mean_recall": 0.14873734507472455,
+    "mean_f1": 0.22849464399232075
+  },
+  {
+    "model": "ExtraTrees",
+    "endpoints_evaluated": 12,
+    "mean_roc_auc": 0.7883369249373402,
+    "median_roc_auc": 0.8049957051786232,
+    "mean_accuracy": 0.9426443225983797,
+    "mean_precision": 0.46308446455505275,
+    "mean_recall": 0.07432450953090787,
+    "mean_f1": 0.12264467456701748
+  },
+  {
+    "model": "XGBoost",
+    "endpoints_evaluated": 12,
+    "mean_roc_auc": 0.7768139473291228,
+    "median_roc_auc": 0.7916046566756862,
+    "mean_accuracy": 0.9457317363161323,
+    "mean_precision": 0.6706031237281237,
+    "mean_recall": 0.14748618741965777,
+    "mean_f1": 0.2253341893629411
+  },
+  {
+    "model": "LightGBM",
+    "endpoints_evaluated": 12,
+    "mean_roc_auc": 0.7722647909335741,
+    "median_roc_auc": 0.7909351239231663,
+    "mean_accuracy": 0.9467923000638452,
+    "mean_precision": 0.6386622636622636,
+    "mean_recall": 0.16674135948903748,
+    "mean_f1": 0.25297326181728064
+  },
+  {
+    "model": "LogisticRegression",
+    "endpoints_evaluated": 12,
+    "mean_roc_auc": 0.6520447661289012,
+    "median_roc_auc": 0.6623525486290465,
+    "mean_accuracy": 0.938949652732152,
+    "mean_precision": 0.032051282051282055,
+    "mean_recall": 0.007309941520467836,
+    "mean_f1": 0.011904761904761904
+  }
+]

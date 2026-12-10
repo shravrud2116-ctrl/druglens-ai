@@ -1,0 +1,25 @@
+# Streamlit's own theme. The app's light/dark switch is applied on top of this
+# with custom CSS (see utils/ui.py), so these values only seed the widgets.
+[theme]
+base = "light"
+primaryColor = "#0E7C86"
+backgroundColor = "#F4F8FA"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0B1F2A"
+font = "sans serif"
+
+[server]
+headless = true
+maxUploadSize = 25
+fileWatcherType = "auto"
+# Serve ./static at /app/static so the icons, the web-app manifest and the local
+# copy of 3Dmol.js (used by the 3D viewer) work without internet.
+enableStaticServing = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+showSidebarNavigation = false
+showErrorDetails = true

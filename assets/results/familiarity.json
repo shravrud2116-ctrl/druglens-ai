@@ -1,0 +1,112 @@
+{
+  "fingerprint": {
+    "radius": 2,
+    "bits": 2048
+  },
+  "note": "Same Morgan fingerprint as the model input. Similarity = Tanimoto to the closest training molecule that has a label for that assay.",
+  "per_assay": {
+    "NR-AR": {
+      "correct_mean": 0.5164737323815478,
+      "wrong_mean": 0.5245862816112609,
+      "correct_n": 710,
+      "wrong_n": 16,
+      "median": 0.5
+    },
+    "NR-AR-LBD": {
+      "correct_mean": 0.5199883326775225,
+      "wrong_mean": 0.49061769564814045,
+      "correct_n": 649,
+      "wrong_n": 16,
+      "median": 0.5
+    },
+    "NR-AhR": {
+      "correct_mean": 0.5153186343853128,
+      "wrong_mean": 0.45309156356449964,
+      "correct_n": 610,
+      "wrong_n": 43,
+      "median": 0.49206349206349204
+    },
+    "NR-Aromatase": {
+      "correct_mean": 0.5178100046567066,
+      "wrong_mean": 0.43643174356360326,
+      "correct_n": 536,
+      "wrong_n": 23,
+      "median": 0.49019607843137253
+    },
+    "NR-ER": {
+      "correct_mean": 0.5181441320124004,
+      "wrong_mean": 0.5517999570574699,
+      "correct_n": 528,
+      "wrong_n": 69,
+      "median": 0.5
+    },
+    "NR-ER-LBD": {
+      "correct_mean": 0.5171308489687966,
+      "wrong_mean": 0.4969539255478453,
+      "correct_n": 667,
+      "wrong_n": 21,
+      "median": 0.5
+    },
+    "NR-PPAR-gamma": {
+      "correct_mean": 0.5216026937438293,
+      "wrong_mean": 0.470028654466465,
+      "correct_n": 608,
+      "wrong_n": 28,
+      "median": 0.5
+    },
+    "SR-ARE": {
+      "correct_mean": 0.525667600837604,
+      "wrong_mean": 0.434986610034761,
+      "correct_n": 483,
+      "wrong_n": 77,
+      "median": 0.4878048780487805
+    },
+    "SR-ATAD5": {
+      "correct_mean": 0.5218680138995321,
+      "wrong_mean": 0.45196452251028796,
+      "correct_n": 668,
+      "wrong_n": 26,
+      "median": 0.5
+    },
+    "SR-HSE": {
+      "correct_mean": 0.5143174896188221,
+      "wrong_mean": 0.5243574198545986,
+      "correct_n": 587,
+      "wrong_n": 35,
+      "median": 0.4919333853760083
+    },
+    "SR-MMP": {
+      "correct_mean": 0.5211478037645142,
+      "wrong_mean": 0.41180360464410326,
+      "correct_n": 518,
+      "wrong_n": 50,
+      "median": 0.481763925729443
+    },
+    "SR-p53": {
+      "correct_mean": 0.5265738199773248,
+      "wrong_mean": 0.3797660306534867,
+      "correct_n": 638,
+      "wrong_n": 45,
+      "median": 0.5
+    }
+  },
+  "cutoffs": {
+    "familiar_min": 0.5666666666666667,
+    "somewhat_min": 0.4074074074074074
+  },
+  "cutoff_source": "Terciles of the pooled nearest-neighbour similarity of all validation molecules (one value per assay per molecule). Chosen from validation data only, then tested to see whether accuracy really differs between the bands.",
+  "validation_accuracy_by_band": {
+    "familiar": {
+      "n": 2551,
+      "accuracy": 0.9506076048608388
+    },
+    "somewhat": {
+      "n": 2550,
+      "accuracy": 0.956078431372549
+    },
+    "unfamiliar": {
+      "n": 2550,
+      "accuracy": 0.9172549019607843
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "random_split_mean_roc_auc": 0.8527717925960538,
+  "scaffold_split_mean_roc_auc": 0.7960847184522327,
+  "gap_random_minus_scaffold": 0.056687074143821126,
+  "random_split_seeds": [
+    42,
+    7,
+    2024,
+    13,
+    99
+  ],
+  "scaffold_split_seeds": [
+    42,
+    7,
+    2024,
+    13,
+    99
+  ],
+  "random_split_rows": 60,
+  "scaffold_split_rows": 60,
+  "random_split_std_over_seeds": 0.01553741083102685,
+  "scaffold_split_std_over_seeds": 0.001956409827848289,
+  "per_assay": {
+    "NR-AR": {
+      "random": 0.7826575898517433,
+      "scaffold": 0.6525708424156943
+    },
+    "NR-AR-LBD": {
+      "random": 0.8719269095272804,
+      "scaffold": 0.6881729546417974
+    },
+    "NR-AhR": {
+      "random": 0.9191663716115477,
+      "scaffold": 0.909074074074074
+    },
+    "NR-Aromatase": {
+      "random": 0.8714906788606761,
+      "scaffold": 0.8593162393162392
+    },
+    "NR-ER": {
+      "random": 0.7150604631503321,
+      "scaffold": 0.6205073756335117
+    },
+    "NR-ER-LBD": {
+      "random": 0.8445523493170632,
+      "scaffold": 0.7368490241682677
+    },
+    "NR-PPAR-gamma": {
+      "random": 0.8489683281411342,
+      "scaffold": 0.8061778075862582
+    },
+    "SR-ARE": {
+      "random": 0.8424965037189223,
+      "scaffold": 0.800187274909964
+    },
+    "SR-ATAD5": {
+      "random": 0.8894237434859311,
+      "scaffold": 0.8751185322613895
+    },
+    "SR-HSE": {
+      "random": 0.8333178000344615,
+      "scaffold": 0.8233251231527093
+    },
+    "SR-MMP": {
+      "random": 0.9302585326659605,
+      "scaffold": 0.9124525060296692
+    },
+    "SR-p53": {
+      "random": 0.8839422407875951,
+      "scaffold": 0.8692648672372174
+    }
+  },
+  "note": "Both splits use the same model settings, the same cleaned Tox21 table and the same five seeds; only the split changes. The scaffold test scores are the ones already on record in seed_results.csv."
+}

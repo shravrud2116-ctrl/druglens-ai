@@ -1,0 +1,54 @@
+{
+  "source": "PubChem PUG REST (pubchem.ncbi.nlm.nih.gov), fetched by scripts/build_examples.py",
+  "molecules": [
+    {
+      "name": "Aspirin",
+      "smiles": "CC(=O)OC1=CC=CC=C1C(=O)O",
+      "cid": 2244,
+      "formula": "C9H8O4",
+      "molecular_weight": 180.16
+    },
+    {
+      "name": "Paracetamol",
+      "smiles": "CC(=O)NC1=CC=C(C=C1)O",
+      "cid": 1983,
+      "formula": "C8H9NO2",
+      "molecular_weight": 151.16
+    },
+    {
+      "name": "Ibuprofen",
+      "smiles": "CC(C)CC1=CC=C(C=C1)C(C)C(=O)O",
+      "cid": 3672,
+      "formula": "C13H18O2",
+      "molecular_weight": 206.28
+    },
+    {
+      "name": "Caffeine",
+      "smiles": "CN1C=NC2=C1C(=O)N(C(=O)N2C)C",
+      "cid": 2519,
+      "formula": "C8H10N4O2",
+      "molecular_weight": 194.19
+    },
+    {
+      "name": "Penicillin G",
+      "smiles": "CC1([C@@H](N2[C@H](S1)[C@@H](C2=O)NC(=O)CC3=CC=CC=C3)C(=O)O)C",
+      "cid": 5904,
+      "formula": "C16H18N2O4S",
+      "molecular_weight": 334.4
+    },
+    {
+      "name": "Metformin",
+      "smiles": "CN(C)C(=N)N=C(N)N",
+      "cid": 4091,
+      "formula": "C4H11N5",
+      "molecular_weight": 129.17
+    },
+    {
+      "name": "Atorvastatin",
+      "smiles": "CC(C)C1=C(C(=C(N1CC[C@H](C[C@H](CC(=O)O)O)O)C2=CC=C(C=C2)F)C3=CC=CC=C3)C(=O)NC4=CC=CC=C4",
+      "cid": 60823,
+      "formula": "C33H35FN2O5",
+      "molecular_weight": 558.65
+    }
+  ]
+}

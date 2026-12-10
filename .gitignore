@@ -1,0 +1,55 @@
+# Secrets and machine-only files. Never commit any of these.
+
+# Virtual environments
+.venv/
+.venv-*/
+venv/
+
+# Streamlit secrets (real values live only in the host's secret store)
+.streamlit/secrets.toml
+
+# Local login accounts (salted password hashes; never commit)
+db/accounts.json
+db/accounts.json.tmp
+
+# Uncompressed model originals, kept on this machine only.
+# The deployed app uses the compressed files in assets/models/.
+assets/models_full/
+
+# Not part of the public guest site (kept on this machine)
+AGENT_HANDOFF.md
+PROGRESS.md
+REPORT_FOR_POSTER.md
+DRUG_CLASSIFIER/
+docs/
+experiments/
+reports/
+screenshots/
+assets/results_previous/
+assets/data/tox21.csv.gz
+assets/data/coverage_reference.csv
+
+# Local build output, logs, caches, temporary test copies
+logs/
+dist/
+druglens_offline_backup*.zip
+.deploy-test/
+__pycache__/
+*.pyc
+*.tmp
+*.tmp.joblib
+.cache/
+.pytest_cache/
+.DS_Store
+Thumbs.db
+.freebuff/
+
+# Local-only helper files (not part of the deployed guest site)
+scripts/
+runtime.txt
+run_offline.bat
+OFFLINE_README.txt
+requirements-dev.txt
+
+# Deploy key for this machine only
+.ssh-deploy/

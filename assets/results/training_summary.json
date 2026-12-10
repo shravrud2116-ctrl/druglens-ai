@@ -1,0 +1,131 @@
+{
+  "seed": 42,
+  "duration_seconds": 697.4,
+  "endpoints_trained": 12,
+  "molecules_trained": 6256,
+  "molecules_total": 7820,
+  "primary_model": "RandomForest",
+  "model_family_key": "RandomForest",
+  "adopted_new_setup": true,
+  "searched_setup": {
+    "feature_set": "morgan2_maccs_desc",
+    "model_candidate": "rf_sqrt_300",
+    "model_family": "RandomForest",
+    "mean_validation_roc_auc": 0.8221041333858032,
+    "mean_test_roc_auc": 0.7944141623830044
+  },
+  "baseline_setup": {
+    "feature_set": "morgan2_2048_desc",
+    "model_family": "RandomForest",
+    "mean_validation_roc_auc": 0.8192834351746793,
+    "mean_test_roc_auc": 0.7847900758722658
+  },
+  "adoption_rule": "adopt only if mean validation AND mean test ROC-AUC do not fall and no assay drops by more than 0.02 AUC",
+  "biggest_per_assay_test_drop": 0.012505298855447267,
+  "mean_test_roc_auc_random_forest": 0.7944141623830044,
+  "mean_validation_roc_auc": 0.8221041333858032,
+  "mean_test_roc_auc": 0.7944141623830044,
+  "seed_mean_test_roc_auc": 0.7960847184522327,
+  "seed_std_test_roc_auc": 0.001956409827848289,
+  "seeds": [
+    42,
+    7,
+    2024,
+    13,
+    99
+  ],
+  "pooled_recall": 0.1724137931034483,
+  "test_actives_total": 464,
+  "always_inactive_accuracy": {
+    "NR-AR": 0.9699042407660738,
+    "NR-AR-LBD": 0.9796511627906976,
+    "NR-AhR": 0.9186746987951807,
+    "NR-Aromatase": 0.9590163934426229,
+    "NR-ER": 0.9046875,
+    "NR-ER-LBD": 0.9592123769338959,
+    "NR-PPAR-gamma": 0.9681818181818181,
+    "SR-ARE": 0.8521739130434782,
+    "SR-ATAD5": 0.9705882352941176,
+    "SR-HSE": 0.938366718027735,
+    "SR-MMP": 0.9030612244897959,
+    "SR-p53": 0.9489795918367347
+  },
+  "best_endpoint": "SR-MMP",
+  "best_endpoint_roc_auc": 0.9113886410942611,
+  "worst_endpoint": "NR-ER",
+  "worst_endpoint_roc_auc": 0.6221014184999576,
+  "label_balance": {
+    "NR-AR": {
+      "labelled": 7255,
+      "positive": 307,
+      "negative": 6948,
+      "positive_rate": 0.04231564438318401
+    },
+    "NR-AR-LBD": {
+      "labelled": 6748,
+      "positive": 237,
+      "negative": 6511,
+      "positive_rate": 0.035121517486662715
+    },
+    "NR-AhR": {
+      "labelled": 6539,
+      "positive": 767,
+      "negative": 5772,
+      "positive_rate": 0.1172962226640159
+    },
+    "NR-Aromatase": {
+      "labelled": 5813,
+      "positive": 300,
+      "negative": 5513,
+      "positive_rate": 0.05160846378806124
+    },
+    "NR-ER": {
+      "labelled": 6183,
+      "positive": 791,
+      "negative": 5392,
+      "positive_rate": 0.1279314248746563
+    },
+    "NR-ER-LBD": {
+      "labelled": 6945,
+      "positive": 349,
+      "negative": 6596,
+      "positive_rate": 0.05025197984161267
+    },
+    "NR-PPAR-gamma": {
+      "labelled": 6441,
+      "positive": 186,
+      "negative": 6255,
+      "positive_rate": 0.02887750349324639
+    },
+    "SR-ARE": {
+      "labelled": 5824,
+      "positive": 941,
+      "negative": 4883,
+      "positive_rate": 0.1615728021978022
+    },
+    "SR-ATAD5": {
+      "labelled": 7062,
+      "positive": 263,
+      "negative": 6799,
+      "positive_rate": 0.037241574624752194
+    },
+    "SR-HSE": {
+      "labelled": 6460,
+      "positive": 372,
+      "negative": 6088,
+      "positive_rate": 0.057585139318885446
+    },
+    "SR-MMP": {
+      "labelled": 5803,
+      "positive": 917,
+      "negative": 4886,
+      "positive_rate": 0.158021712907117
+    },
+    "SR-p53": {
+      "labelled": 6764,
+      "positive": 422,
+      "negative": 6342,
+      "positive_rate": 0.062389118864577174
+    }
+  }
+}

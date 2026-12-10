@@ -1,0 +1,27 @@
+# DrugLens AI — runtime dependencies for the deployed web app.
+# Pinned to the exact versions the app was built, trained and tested with.
+#
+# Python 3.14 is the version used locally (3.14.7). Streamlit Community Cloud
+# runs Python 3.14 when you pick it in Advanced settings; its default is 3.12.
+# rdkit==2026.9.3 ships a Linux wheel for both 3.12 and 3.14, so the pinned
+# versions below install on either one and give identical predictions.
+#
+# This file contains only what the running app needs: the 12 Random Forest
+# models. Training and the Logistic Regression / XGBoost comparison models live
+# in requirements-dev.txt and are not installed on the host.
+
+streamlit[auth]==1.68.0
+rdkit==2026.9.3
+scikit-learn==1.9.1
+pandas==3.1.2
+numpy==2.5.5
+plotly==7.2.0
+joblib==1.6.0
+py3Dmol==3.0.0
+requests==2.34.2
+pillow==13.0.0
+shap==0.54.1
+
+# Pinned from `streamlit[auth]==1.68.0` (OpenID Connect sign-in for st.login).
+Authlib==1.9.11
+httpx==0.29.0
