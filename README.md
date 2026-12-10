@@ -4,10 +4,8 @@ An AI-powered drug-discovery **web app** built for *Science Beyond Boundaries*.
 Analyse a molecule, check its drug-likeness, and screen it against 12 Tox21
 assays with models trained on real data.
 
-- **For everyone, no account needed.** Every tool works as a guest.
-- **Sign-in is optional.** It exists only to save your work to your own account.
-  The code for it is included; it needs Auth0 and Supabase keys in the app's
-  secrets, so the public guest copy shows the sign-in button as not set up.
+- **Guest only, no account.** Every tool works with no sign-in, and the app
+  keeps no work on a server. Use the download buttons to keep a result.
 - **Honest.** Predictions are for education and research screening only. Tox21
   measures cell assays, not human safety.
 
@@ -75,35 +73,13 @@ Guests get the app immediately. No login wall, no account, no tracking.
 The sidebar says this on screen, and there is a **Clear all my data** button with
 an in-page confirmation step.
 
-## Sign-in and saving (opt-in)
-
-Sign-in uses a **managed identity provider** (Auth0 over OpenID Connect). The
-provider hosts the form, sends the verification email, handles password reset and
-Google sign-in, and applies its own brute-force protection. **This app never sees
-or stores a password**, and there is no account file on the host.
-
-- Streamlit stores the sign-in in a server-managed identity cookie. It survives a
-  page refresh and a browser restart, and expires after **30 days** or when you
-  sign out.
-- If `.streamlit/secrets.toml` has no `[auth]` section, sign-in is switched off.
-  The button is disabled, the sidebar says why, and every tool still works.
-- Nothing is stored silently. A signed-in user presses **Save my work**, or turns
-  on **Auto-save to my account**, which starts **off**.
-- Saved items follow the account to any device: open **My Saved Work** to load,
-  rename, delete or export them (JSON and CSV).
-- What is stored: SMILES, typed labels, comparison lists, batch result rows and
-  Lab Tools inputs, in your own rows only. Results are re-computed on load, never
-  replayed from a stale cache.
-- Signing in is never required to analyse, compare, screen or use Lab Tools.
-
 ## Privacy wording (use these exact sentences)
 
-> We store none of your molecules or results unless you log in and save them.
-> Molecule names you search go to PubChem, and the host keeps ordinary technical
-> server logs, such as IP address and time.
+> We store none of your molecules or results. Molecule names you search go to
+> PubChem, and the host keeps ordinary technical server logs, such as IP address
+> and time.
 
-Do not say "we store nothing at all". The host's logs and the optional account
-database exist.
+Do not say "we store nothing at all". The host's logs exist.
 
 ## Run it locally
 
@@ -124,8 +100,7 @@ SHAP, which is in `requirements.txt`.
 
 See **DEPLOY.md**. Short version: push to GitHub, create the app on Streamlit
 Community Cloud, branch `main`, file `app.py`, Python 3.14, deploy. The guest
-site needs no secrets: sign-in and saving stay off, and every analysis tool
-works.
+site needs no secrets: there is no sign-in and every analysis tool works.
 
 ## Demo day without internet
 

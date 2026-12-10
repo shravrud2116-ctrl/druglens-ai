@@ -1,7 +1,7 @@
 """DrugLens AI — AI-powered drug discovery platform.
 
 Run it locally, or deploy it (see DEPLOY.md). Guests get every tool with no
-account; signing in only saves work.
+account; nothing is sent to a server to store.
 
     pip install -r requirements.txt
     python train.py        # once: trains the 12 Tox21 models and writes the metrics
@@ -32,7 +32,7 @@ import py3Dmol
 import streamlit as st
 import streamlit.components.v1 as components
 
-from utils import account, auth, chemistry, labtools, plots, predict, pubchem, persist, saving, store, ui
+from utils import chemistry, glossary, labtools, plots, predict, pubchem, persist, saving, store, ui
 from utils.endpoints import ENDPOINT_INFO, ENDPOINTS
 
 # ---------------------------------------------------------------------------
@@ -72,7 +72,6 @@ PAGE_OPTIONS: list[tuple[str, str]] = [
     ("Model Performance", "📈"),
     ("What This Model Knows", "🧭"),
     ("Lab Tools", "🧮"),
-    ("My Saved Work", "💾"),
     ("Methodology & About", "📚"),
 ]
 PAGE_NAMES = [name for name, _ in PAGE_OPTIONS]
@@ -254,7 +253,8 @@ def goto(page: str) -> None:
 
 def sync_page() -> None:
     st.query_params["page"] = st.session_state.get("nav", PAGE_NAMES[0])
-    # A page was chosen from the sidebar: close it so it stops covering the page.
+    # A page was chosen from the sidebar. The script below closes the menu on a
+    # phone only; a laptop keeps it open.
     st.session_state["_close_sidebar"] = True
 
 
@@ -278,33 +278,245 @@ def header_chips() -> list[str]:
 _CLOSE_SIDEBAR_JS = """
 <script>
 (function () {
-  var doc = null;
-  try { doc = window.parent.document; } catch (e) { return; }
-  function closeSidebar() {
-    var btn = doc.querySelector('[data-testid="stSidebarCollapseButton"] button')
-           || doc.querySelector('[data-testid="stSidebarCollapseButton"]')
-           || doc.querySelector('[data-testid="stSidebar"] button[kind="headerNoPadding"]');
-    if (!btn) { return false; }
-    btn.click();
-    return true;
+  var parentWin;
+  try { parentWin = window.parent; } catch (e) { return; }
+  var doc = parentWin.document;
+
+  // Phones: close the menu, because it covers the page.
+  // Laptops: keep it open, so the next page stays one click away.
+  var narrow = parentWin.matchMedia
+    ? parentWin.matchMedia('(max-width: 767px)').matches
+    : parentWin.innerWidth < 768;
+  if (!narrow) { return; }
+
+  function sidebarOpen() {
+    var bar = doc.querySelector('[data-testid="stSidebar"]');
+    if (!bar) { return false; }
+    var box = bar.getBoundingClientRect();
+    return box.width > 1 && box.left >= 0;
   }
-  if (!closeSidebar()) {
-    var tries = 0;
-    var timer = setInterval(function () {
-      tries += 1;
-      if (closeSidebar() || tries > 25) { clearInterval(timer); }
-    }, 120);
+
+  function collapseButton() {
+    return doc.querySelector('[data-testid="stSidebarCollapseButton"] button')
+        || doc.querySelector('[data-testid="stSidebarCollapseButton"]')
+        || doc.querySelector('[data-testid="stSidebar"] button[kind="headerNoPadding"]');
   }
+
+  // A page change re-renders the page, so one click can arrive too early.
+  // Keep clicking while the menu is still open, then stop.
+  var tries = 0;
+  function step() {
+    tries += 1;
+    if (tries > 20 || !sidebarOpen()) { return; }
+    var btn = collapseButton();
+    if (btn) { btn.click(); }
+    setTimeout(step, 350);
+  }
+  setTimeout(step, 400);
 })();
 </script>
 """
 
 
 def close_sidebar_once() -> None:
-    """Close the sidebar after a page was chosen from it (one render only)."""
+    """Close the sidebar after a page was chosen from it, on phones only."""
     if not st.session_state.pop("_close_sidebar", False):
         return
     components.html(_CLOSE_SIDEBAR_JS, height=0, scrolling=False)
+
+
+_GLOSSARY_JS = r"""
+<script>
+(function () {
+  var doc, win;
+  try { doc = window.parent.document; win = window.parent; } catch (e) { return; }
+  var TERMS = __TERMS__;
+
+  // ---------- styles, added once ----------
+  if (!doc.getElementById('dl-glossary-style')) {
+    var style = doc.createElement('style');
+    style.id = 'dl-glossary-style';
+    style.textContent = [
+      '.dl-term{border-bottom:1px dotted currentColor;cursor:help;',
+      '  -webkit-tap-highlight-color:transparent}',
+      '.dl-term:hover,.dl-term:focus{background:rgba(45,212,191,.18);outline:none}',
+      '.dl-tip{position:fixed;z-index:2147483000;max-width:320px;padding:10px 12px;',
+      '  border-radius:9px;background:#0b151d;color:#e9f5f2;border:1px solid #2dd4bf;',
+      '  box-shadow:0 10px 28px rgba(0,0,0,.38);pointer-events:none;text-align:left;',
+      '  font:400 13px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;white-space:normal}',
+      '.dl-tip[hidden]{display:none}',
+      '.dl-tip b{color:#5eead4;display:block;margin-bottom:2px;font-weight:600}',
+      '@media (max-width:767px){.dl-tip{max-width:min(320px,calc(100vw - 24px));font-size:13px}}'
+    ].join('');
+    doc.head.appendChild(style);
+  }
+
+  // ---------- one tooltip box for the whole page ----------
+  var tip = doc.getElementById('dl-glossary-tip');
+  if (!tip) {
+    tip = doc.createElement('div');
+    tip.id = 'dl-glossary-tip';
+    tip.className = 'dl-tip';
+    tip.setAttribute('role', 'tooltip');
+    tip.hidden = true;
+    (doc.body || doc.documentElement).appendChild(tip);
+  }
+
+  function show(el) {
+    var meaning = el.getAttribute('data-tip');
+    if (!meaning) { return; }
+    tip.innerHTML = '';
+    var head = doc.createElement('b');
+    head.textContent = el.getAttribute('data-term') || el.textContent;
+    tip.appendChild(head);
+    tip.appendChild(doc.createTextNode(meaning));
+    tip.hidden = false;
+    tip.style.left = '0px';
+    tip.style.top = '0px';
+    var box = el.getBoundingClientRect();
+    var tw = tip.offsetWidth;
+    var th = tip.offsetHeight;
+    var vw = win.innerWidth || doc.documentElement.clientWidth;
+    var left = Math.min(Math.max(8, box.left + box.width / 2 - tw / 2), vw - tw - 8);
+    var top = box.top - th - 10;
+    if (top < 8) { top = box.bottom + 10; }
+    tip.style.left = Math.round(left) + 'px';
+    tip.style.top = Math.round(top) + 'px';
+  }
+
+  function hide() { tip.hidden = true; }
+
+  // ---------- mark the words ----------
+  var byLower = {};
+  var keys = Object.keys(TERMS);
+  for (var i = 0; i < keys.length; i++) { byLower[keys[i].toLowerCase()] = TERMS[keys[i]]; }
+  keys.sort(function (a, b) { return b.length - a.length; });
+  function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  var pattern = new RegExp('(?<![\\w-])(' + keys.map(esc).join('|') + ')(?![\\w-])', 'gi');
+  var SKIP = 'SCRIPT,STYLE,CODE,PRE,BUTTON,A,INPUT,TEXTAREA,SELECT,OPTION,LABEL,IFRAME,.dl-term,.dl-tip,[data-testid="stToolbar"],[data-testid="stStatusWidget"]';
+
+  function wrapNode(node) {
+    var text = node.nodeValue;
+    var last = 0;
+    var frag = null;
+    var m;
+    pattern.lastIndex = 0;
+    while ((m = pattern.exec(text)) !== null) {
+      var meaning = byLower[m[0].toLowerCase()];
+      if (!meaning) { continue; }
+      if (!frag) { frag = doc.createDocumentFragment(); }
+      if (m.index > last) { frag.appendChild(doc.createTextNode(text.slice(last, m.index))); }
+      var span = doc.createElement('span');
+      span.className = 'dl-term';
+      span.setAttribute('data-term', m[0]);
+      span.setAttribute('data-tip', meaning);
+      span.setAttribute('tabindex', '0');
+      span.setAttribute('role', 'note');
+      span.setAttribute('aria-label', m[0] + ': ' + meaning);
+      span.textContent = m[0];
+      frag.appendChild(span);
+      last = m.index + m[0].length;
+    }
+    if (frag) {
+      if (last < text.length) { frag.appendChild(doc.createTextNode(text.slice(last))); }
+      if (node.parentNode) { node.parentNode.replaceChild(frag, node); }
+    }
+  }
+
+  var scanning = false;
+  function scan() {
+    if (scanning) { return; }
+    scanning = true;
+    try {
+      var roots = [
+        doc.querySelector('[data-testid="stMainBlockContainer"]'),
+        doc.querySelector('[data-testid="stSidebar"]')
+      ];
+      for (var r = 0; r < roots.length; r++) {
+        var root = roots[r];
+        if (!root) { continue; }
+        var walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+          acceptNode: function (node) {
+            if (!node.nodeValue || node.nodeValue.trim().length < 2) {
+              return NodeFilter.FILTER_REJECT;
+            }
+            var parent = node.parentElement;
+            if (!parent || parent.closest(SKIP)) { return NodeFilter.FILTER_REJECT; }
+            return NodeFilter.FILTER_ACCEPT;
+          }
+        });
+        var nodes = [];
+        var current;
+        while ((current = walker.nextNode())) { nodes.push(current); }
+        for (var n = 0; n < nodes.length; n++) { wrapNode(nodes[n]); }
+      }
+    } finally {
+      scanning = false;
+    }
+  }
+
+  scan();
+  var tries = 0;
+  var warm = setInterval(function () {
+    tries += 1;
+    scan();
+    if (tries > 14) { clearInterval(warm); }
+  }, 600);
+
+  var debounce = null;
+  try {
+    var observer = new MutationObserver(function () {
+      clearTimeout(debounce);
+      debounce = setTimeout(scan, 450);
+    });
+    observer.observe(doc.body, { childList: true, subtree: true });
+  } catch (e) { /* older browser: the timed scan above still works */ }
+
+  // ---------- show and hide ----------
+  function termOf(target) {
+    return target && target.closest ? target.closest('.dl-term') : null;
+  }
+
+  doc.addEventListener('mouseover', function (e) {
+    var el = termOf(e.target);
+    if (el) { show(el); }
+  }, true);
+
+  doc.addEventListener('mouseout', function (e) {
+    var el = termOf(e.target);
+    if (el && !el.contains(e.relatedTarget)) { hide(); }
+  }, true);
+
+  doc.addEventListener('focusin', function (e) {
+    var el = termOf(e.target);
+    if (el) { show(el); }
+  }, true);
+
+  doc.addEventListener('focusout', function (e) {
+    if (termOf(e.target)) { hide(); }
+  }, true);
+
+  // A tap shows one meaning. A tap anywhere else hides it (phones and tablets).
+  doc.addEventListener('touchstart', function (e) {
+    var el = termOf(e.target);
+    if (el) { show(el); } else { hide(); }
+  }, { passive: true });
+
+  doc.addEventListener('click', function (e) {
+    if (!termOf(e.target)) { hide(); }
+  }, true);
+
+  doc.addEventListener('scroll', hide, true);
+  win.addEventListener('resize', hide);
+})();
+</script>
+"""
+
+
+def glossary_script() -> str:
+    """Build the hover/tap glossary script with the plain-word meanings."""
+    payload = json.dumps(glossary.TERMS, ensure_ascii=False).replace("</", "<\\/")
+    return _GLOSSARY_JS.replace("__TERMS__", payload)
 
 
 def page_transition(page: str) -> None:
@@ -2931,11 +3143,9 @@ def page_methodology(theme: str) -> None:
                 "no account, no analytics, no tracking IDs. Your small inputs stay in this browser tab "
                 "and are wiped when you close it. A name search sends the name you type to PubChem, and "
                 "the host keeps ordinary technical server logs, such as IP address and time.</p>"
-                "<p class='dl-muted'>If you sign in, the identity provider (Auth0) holds your email and "
-                "password; this app never sees your password and keeps no account file on the host. "
-                "Your sign-in lasts up to 30 days or until you sign out. Saved molecules and results go "
-                "to your own rows in a Postgres database, readable only by you. Nothing is saved unless "
-                "you press Save. You can export or delete everything on My Saved Work.</p>",
+                "<p class='dl-muted'>This copy has no sign-in and no account. It saves nothing on a "
+                "server, so your work is not kept for another device or another day. Use the download "
+                "buttons on each page if you want to keep a result.</p>",
                 classes="",
             ),
         )
@@ -2954,15 +3164,8 @@ def page_methodology(theme: str) -> None:
     ui.html(
         st,
         ui.card(
-            "Sign-in, saving and coverage - in plain words",
+            "Coverage and reproducibility - in plain words",
             "<ul class='dl-muted' style='padding-left:18px;line-height:1.75'>"
-            "<li><b>Identity:</b> sign-in runs on Auth0 over OpenID Connect through Streamlit's "
-            "<span class='mono'>st.login</span>. The provider hosts the password form, email verification, "
-            "password reset, Google sign-in and brute-force protection. This app stores no password and no "
-            "account file; the server-managed identity cookie lasts up to 30 days.</li>"
-            "<li><b>Saved work:</b> rows live in a Supabase Postgres table. Row-level security compares each "
-            "row with the signed-in token, so a user can only read or write their own rows, and a guest "
-            "(no token) can read or write nothing. The app holds no service key.</li>"
             "<li><b>Coverage:</b> the model learned from Tox21 only. A molecule far from that data is "
             "reported as outside experience on the What This Model Knows page, and its risk labels are "
             "greyed rather than shown as confident answers.</li>"
@@ -3028,7 +3231,7 @@ def page_methodology(theme: str) -> None:
             "on the theme “AI in drug discovery”. It is a first-year AI &amp; ML student project, and "
             "the code is written to be read: every module says what it does in plain language.</p>"
             "<p class='dl-muted'>Built with Python, Streamlit, RDKit, scikit-learn, Plotly and PubChem. "
-            "Guests need no account; signing in only saves your work to your own account.</p>",
+            "No account is needed, and the app keeps no work on a server.</p>",
             classes="",
         ),
     )
@@ -3041,224 +3244,6 @@ def page_methodology(theme: str) -> None:
             "warn",
         ),
     )
-
-
-# ---------------------------------------------------------------------------
-# Page 8 — My Saved Work (signed-in users; guests get a plain explanation)
-# ---------------------------------------------------------------------------
-def page_saved_work(theme: str) -> None:
-    ui.html(
-        st,
-        ui.section(
-            "Workspace · Saved work",
-            "My saved work",
-            "Saved items follow your account to any device. Nothing is saved until you press "
-            "Save, and nothing here belongs to a guest.",
-        ),
-    )
-
-    user = auth.current_user()
-    if user is None:
-        ui.html(
-            st,
-            ui.empty_state(
-                "💾",
-                "Log in to save your work",
-                "Every tool works without an account. Sign in only if you want your molecules, "
-                "batch rows and Lab Tools inputs kept for another device or another day.",
-            ),
-        )
-        ui.html(st, ui.note(saving.ACCOUNT_NOTE))
-        ui.html(st, ui.note(saving.STORE_PRIVACY))
-        return
-
-    ui.html(
-        st,
-        f'<div class="dl-side-chip"><span class="dl-dot live"></span>'
-        f'Signed in as <b>{escape(user["email"] or user["name"])}</b></div>',
-    )
-    ui.html(st, ui.note(auth.session_note()))
-
-    for message in st.session_state.pop("_restore_notes", []) or []:
-        st.success(message)
-
-    if not account.configured():
-        ui.html(st, ui.note("The saved-work database is not connected in this copy.", "warn"))
-        return
-
-    try:
-        items = account.list_items(user)
-    except account.StorageError as error:
-        st.error(str(error))
-        return
-
-    if not items:
-        ui.html(
-            st,
-            ui.empty_state(
-                "🗂️",
-                "Nothing saved yet",
-                "Press “Save my work to my account” in the sidebar after you analyze a molecule "
-                "or run a batch.",
-            ),
-        )
-        return
-
-    for item in items:
-        updated = str(item.get("updated_at") or item.get("created_at") or "")[:16].replace("T", " ")
-        with st.container(border=True):
-            title_col, date_col, load_col, delete_col = st.columns([3.2, 1.6, 1, 1], gap="small")
-            with title_col:
-                ui.html(
-                    st,
-                    f'<div class="dl-card-title">{escape(str(item.get("title") or "Untitled work"))}</div>',
-                )
-            with date_col:
-                ui.html(st, f'<div class="dl-muted">updated {escape(updated)}</div>')
-            with load_col:
-                if st.button("Load", key=f"load_{item['id']}", width="stretch"):
-                    try:
-                        record = account.get_item(user, str(item["id"]))
-                    except account.StorageError as error:
-                        st.error(str(error))
-                    else:
-                        st.session_state["_restore_notes"] = saving.apply_snapshot(record.get("payload") or {})
-                        st.rerun()
-            with delete_col:
-                pending_key = f"_delete_pending_{item['id']}"
-                if st.button("Delete", key=f"del_{item['id']}", width="stretch"):
-                    if st.session_state.get(pending_key):
-                        try:
-                            account.delete_item(user, str(item["id"]))
-                        except account.StorageError as error:
-                            st.error(str(error))
-                        else:
-                            st.session_state.pop(pending_key, None)
-                            st.rerun()
-                    else:
-                        st.session_state[pending_key] = True
-                        st.rerun()
-            if st.session_state.get(f"_delete_pending_{item['id']}"):
-                ui.html(
-                    st,
-                    ui.note(
-                        "Press Delete again to remove this saved item from your account, "
-                        "or press Load to keep it.",
-                        "warn",
-                    ),
-                )
-
-    downloads = []
-    for item in items:
-        try:
-            record = account.get_item(user, str(item["id"]))
-        except account.StorageError:
-            continue
-        downloads.append({
-            "title": item.get("title"),
-            "kind": item.get("kind"),
-            "updated_at": item.get("updated_at"),
-            "payload": record.get("payload"),
-        })
-    if downloads:
-        export_col, csv_col, delete_col = st.columns([1, 1, 1.4], gap="small")
-        with export_col:
-            st.download_button(
-                "Export my data (JSON)",
-                data=json.dumps(downloads, indent=2).encode("utf-8"),
-                file_name="druglens_saved_work.json",
-                mime="application/json",
-                width="stretch",
-            )
-        with csv_col:
-            st.download_button(
-                "Export my data (CSV)",
-                data=csv_safe(downloads).encode("utf-8"),
-                file_name="druglens_saved_work.csv",
-                mime="text/csv",
-                width="stretch",
-            )
-        with delete_col:
-            ui.html(st, f'<div class="dl-muted">{len(downloads)} item(s) in your account</div>')
-
-        ui.html(st, ui.section("Danger zone", "Delete my account data"))
-        confirm = st.checkbox(
-            "I understand this removes every saved item in my account, for good.",
-            key="_delete_account_confirm",
-        )
-        if st.button("Delete my account data", type="primary", disabled=not confirm,
-                     key="_delete_account_button"):
-            try:
-                account.delete_all(user)
-            except account.SessionExpired as error:
-                st.error(str(error))
-            except account.StorageError as error:
-                st.error(f"Could not delete: {error}")
-            else:
-                try:
-                    remaining = account.count_items(user)
-                except account.StorageError:
-                    remaining = -1
-                if remaining == 0:
-                    st.success(
-                        "Every saved row is gone. The database now holds 0 rows for your account. "
-                        "Sign out, then delete the identity itself in the provider's dashboard "
-                        "or ask its support team - this app holds no account record to delete."
-                    )
-                else:
-                    st.error(
-                        f"The database still reports {remaining} row(s) for your account. "
-                        "Nothing else was changed. Please try again or check the host logs."
-                    )
-
-    rename_target = st.selectbox(
-        "Rename an item",
-        [item["id"] for item in items],
-        format_func=lambda item_id: next(
-            (f'{item["title"]} · {item["kind"]}' for item in items if item["id"] == item_id),
-            item_id,
-        ),
-        key="_rename_target",
-    )
-    new_title = st.text_input("New name", max_chars=120, key="_rename_text")
-    if st.button("Rename", disabled=not new_title.strip(), key="_rename_button"):
-        try:
-            account.rename_item(user, str(rename_target), new_title)
-        except account.StorageError as error:
-            st.error(str(error))
-        else:
-            st.success("Renamed.")
-            st.rerun()
-
-
-def csv_safe(downloads: list[dict]) -> str:
-    """CSV export of saved items, protected against spreadsheet formula injection.
-
-    Any cell that starts with = + - @ is prefixed with an apostrophe, so a
-    spreadsheet shows the text instead of running it as a formula.
-    """
-    import csv
-    import io
-
-    def guard(value) -> str:
-        text = "" if value is None else str(value)
-        return "'" + text if text[:1] in ("=", "+", "-", "@") else text
-
-    buffer = io.StringIO()
-    writer = csv.writer(buffer)
-    writer.writerow(["title", "kind", "updated_at", "smiles", "typed_name", "payload_json"])
-    for item in downloads:
-        payload = item.get("payload") or {}
-        analysis = payload.get("analysis") or {}
-        writer.writerow([
-            guard(item.get("title")),
-            guard(item.get("kind")),
-            guard(item.get("updated_at")),
-            guard(analysis.get("smiles")),
-            guard(analysis.get("label")),
-            guard(json.dumps(payload, ensure_ascii=False)),
-        ])
-    return buffer.getvalue()
 
 
 # ---------------------------------------------------------------------------
@@ -3297,8 +3282,6 @@ def main() -> None:
 
     with st.sidebar:
         ui.html(st, ui.brand_block())
-        # Sign-in sits first, so nobody has to scroll the sidebar to find it.
-        saving.sidebar_account_block()
         ui.html(st, '<div class="dl-side-label">Workspace</div>')
         page = st.radio(
             "Workspace",
@@ -3366,12 +3349,14 @@ def main() -> None:
         "Model Performance": page_performance,
         "What This Model Knows": page_knowledge,
         "Lab Tools": page_labtools,
-        "My Saved Work": page_saved_work,
         "Methodology & About": page_methodology,
     }
     pages[page](theme)
 
     ui.html(st, ui.footer(model_display(MODEL_LABEL), len(ENDPOINTS)))
+
+    # Plain-word meanings for hard words and lab tests (hover, focus or tap).
+    components.html(glossary_script(), height=0, scrolling=False)
 
 
 main()
