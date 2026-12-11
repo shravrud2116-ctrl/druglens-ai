@@ -1,9 +1,10 @@
-"""Real 2D molecule shapes for the Home hero animation.
+"""Real 3D molecule shapes for the Home hero animation.
 
-The coordinates are built once, with RDKit `Compute2DCoords`, by
-`scripts/build_shapes.py` into `assets/data/molecule_shapes.json`. The app and
-the browser only read that static file, so no RDKit call happens at runtime.
-Nothing is hand-drawn.
+The coordinates are built once, with RDKit (add hydrogens, ETKDG embedding,
+MMFF optimisation, fixed seed 42) by `scripts/build_shapes.py` into
+`assets/data/molecule_shapes.json`. The app and the browser only read that
+static file, so no RDKit call happens at runtime and no CDN is needed.
+Nothing is hand-drawn, and no shape is copied from a picture.
 """
 
 from __future__ import annotations
@@ -14,6 +15,8 @@ from pathlib import Path
 
 SHAPES = Path(__file__).resolve().parents[1] / "assets" / "data" / "molecule_shapes.json"
 EXAMPLES = Path(__file__).resolve().parents[1] / "assets" / "data" / "examples.json"
+
+SEED = 42
 
 
 def _bond_order(value: float) -> int:
@@ -35,7 +38,7 @@ def shapes() -> list[dict]:
 
 
 def build_with_rdkit() -> list[dict]:
-    """Build atom/bond lists from the real examples with RDKit (build step only)."""
+    """Build 3D atom/bond lists from the real examples with RDKit (build step only)."""
     try:
         from rdkit import Chem
         from rdkit.Chem import AllChem
@@ -50,7 +53,7 @@ def build_with_rdkit() -> list[dict]:
         return []
 
     out: list[dict] = []
-    # Small, well-known molecules read best as tiny sprites.
+    # The seven reference molecules, in the order the hero shows them.
     preferred = ["Aspirin", "Paracetamol", "Ibuprofen", "Caffeine",
                  "Penicillin G", "Metformin", "Atorvastatin"]
     by_name = {str(item.get("name", "")): item for item in examples}
@@ -63,18 +66,24 @@ def build_with_rdkit() -> list[dict]:
         if mol is None:
             continue
         mol = Chem.AddHs(mol)
+        params = AllChem.ETKDGv3()
+        params.randomSeed = SEED
+        if AllChem.EmbedMolecule(mol, params) != 0:
+            continue
         try:
-            AllChem.Compute2DCoords(mol)
+            AllChem.MMFFOptimizeMolecule(mol, maxIters=800)
         except Exception:
-            mol = Chem.RemoveHs(mol)
-            if mol is None:
-                continue
-            AllChem.Compute2DCoords(mol)
+            pass
         conf = mol.GetConformer()
         atoms = []
         for atom in mol.GetAtoms():
             point = conf.GetAtomPosition(atom.GetIdx())
-            atoms.append({"e": atom.GetSymbol(), "x": round(point.x, 2), "y": round(point.y, 2)})
+            atoms.append({
+                "e": atom.GetSymbol(),
+                "x": round(point.x, 3),
+                "y": round(point.y, 3),
+                "z": round(point.z, 3),
+            })
         bonds = []
         for bond in mol.GetBonds():
             bonds.append({
@@ -90,4 +99,4 @@ def build_with_rdkit() -> list[dict]:
     return out
 
 
-__all__ = ["shapes"]
+__all__ = ["shapes", "build_with_rdkit"]

@@ -149,32 +149,38 @@ def main() -> int:
             page.wait_for_timeout(1000)
             after = frame.evaluate("() => window.__dlHeroFrames || 0")
             log("hero draws real molecule sprites", sprites >= 2, f"{sprites} sprites")
-            log("hero frame rate is capped and alive", 10 <= after - before <= 45,
+            log("hero frame rate is capped and alive", 20 <= after - before <= 70,
                 f"{after - before} frames/s")
             log("hero caption is the agreed text",
                 "not a simulation" in hero and "does not show real results" in hero)
             log("hero uses 7 real example molecules", sprites >= 7, f"{sprites} sprites")
             seen = set()
-            for _ in range(120):
-                state = frame.evaluate("() => window.__dlHeroState || ''")
-                if state:
-                    seen.add(state)
-                if {"approach", "dock", "bound", "release"} <= seen:
-                    break
-                page.wait_for_timeout(150)
+            for seek in (19.6, 21.6, 23.6, 26.8):
+                frame.evaluate(f"() => window.__dlHeroSeek({seek})")
+                page.wait_for_timeout(420)
+                seen.add(frame.evaluate("() => window.__dlHeroState || ''"))
             log("hero plays approach, dock, bound and release",
                 {"approach", "dock", "bound", "release"} <= seen, str(sorted(seen)))
-            # Theme switch must not replace or restart the single hero instance.
+            scenes = set()
+            for seek in (4.0, 11.0, 23.6):
+                frame.evaluate(f"() => window.__dlHeroSeek({seek})")
+                page.wait_for_timeout(420)
+                scenes.add(frame.evaluate("() => window.__dlHeroScene || ''"))
+            log("hero plays molecules, atom and binding",
+                {"molecule", "atom", "binding"} <= scenes, str(sorted(scenes)))
+            # Theme switch must not duplicate the hero, and the loop must keep
+            # its place: the iframe may be replaced, the clock lives in the tab.
             count_before = sum(1 for f in page.frames if f.locator("#net").count())
-            frames_before = frame.evaluate("() => window.__dlHeroFrames || 0")
+            loop_before = frame.evaluate("() => window.__dlHeroLoopMs || 0")
             page.get_by_text("Dark theme", exact=True).click()
             page.wait_for_timeout(4000)
             count_after = sum(1 for f in page.frames if f.locator("#net").count())
             frame2 = hero_frame(page)
-            frames_after = frame2.evaluate("() => window.__dlHeroFrames || 0") if frame2 else 0
+            loop_after = frame2.evaluate("() => window.__dlHeroLoopMs || 0") if frame2 else -1
+            delta = (loop_after - loop_before) % 28500 if loop_after >= 0 else -1
             log("theme switch keeps one hero instance without a restart",
-                count_before == count_after == 1 and frames_after > frames_before,
-                f"{count_before}->{count_after}, frames {frames_before}->{frames_after}")
+                count_before == 1 and count_after == 1 and 1000 < delta < 9000,
+                f"{count_before}->{count_after}, loop {loop_before:.0f}->{loop_after:.0f} ms")
             page.get_by_text("Dark theme", exact=True).click()
             page.wait_for_timeout(2000)
 

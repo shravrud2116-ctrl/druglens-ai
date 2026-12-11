@@ -1,0 +1,855 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="/app/static/fonts/fonts.css" rel="stylesheet">
+<style>
+  html,body{margin:0;padding:0;height:100%;font-family:'Inter',system-ui,sans-serif;color:#F4F8FA;
+            background:#071722;overflow:hidden}
+  .hero{position:relative;height:100%;box-sizing:border-box;border-radius:16px;overflow:hidden;isolation:isolate;
+        background:radial-gradient(125% 145% at 80% 16%,#124E5A 0%,#0B3441 38%,#071C26 78%,#061620 100%)}
+  canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+  .veil{position:absolute;inset:0;pointer-events:none;z-index:1;
+        background:linear-gradient(90deg,rgba(6,21,30,.94) 0%,rgba(6,21,30,.80) 40%,rgba(6,21,30,.20) 62%,rgba(6,21,30,0) 76%)}
+  .content{position:relative;z-index:2;max-width:600px;padding:30px 36px 44px;box-sizing:border-box;
+           height:100%;display:flex;flex-direction:column;justify-content:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'Sora',sans-serif;font-size:10.5px;
+           letter-spacing:.16em;text-transform:uppercase;color:#7FE3D9;font-weight:600;padding:6px 12px;
+           border:1px solid rgba(46,196,182,.42);border-radius:999px;background:rgba(46,196,182,.10);
+           width:fit-content}
+  h1{font-family:'Sora',sans-serif;font-size:clamp(24px,3.1vw,38px);line-height:1.13;margin:13px 0 9px;
+     letter-spacing:-.02em;font-weight:700;max-width:19ch;text-shadow:0 2px 18px rgba(0,0,0,.4)}
+  h1 em{font-style:normal;color:#5FE3D4}
+  p.tag{font-size:clamp(12.5px,1.3vw,14.5px);line-height:1.58;color:rgba(244,248,250,.88);
+        margin:0 0 14px;max-width:48ch}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{font-size:11.5px;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.10);
+        border:1px solid rgba(255,255,255,.20);color:rgba(244,248,250,.94);white-space:nowrap}
+  .chip b{color:#fff;font-weight:600}
+  .team{margin:13px 0 0;font-size:11.5px;color:rgba(244,248,250,.84)}
+  .team b{color:#BFF4EE;font-weight:600}
+  .caption{position:absolute;left:36px;bottom:14px;z-index:3;margin:0;max-width:560px;
+           font-size:11.5px;line-height:1.45;color:rgba(228,244,249,.80);text-shadow:0 1px 6px rgba(0,0,0,.5)}
+  .mollabel{position:absolute;z-index:3;font-family:'Sora',sans-serif;font-size:12.5px;letter-spacing:.14em;
+            text-transform:uppercase;color:rgba(196,246,240,.92);opacity:0;transition:opacity .8s ease;
+            text-shadow:0 2px 10px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap}
+  .mollabel.on{opacity:1}
+  @media (max-width:900px){
+    .content{padding:22px 22px 40px}
+    .caption{left:22px}
+  }
+  @media (max-width:640px){
+    .hero{display:flex;flex-direction:column;justify-content:flex-end}
+    .content{height:auto;padding:6px 14px 4px;max-width:none}
+    h1{max-width:100%;font-size:22px;margin:7px 0 5px}
+    p.tag{font-size:11.6px;line-height:1.42;margin-bottom:8px;max-width:100%}
+    .chips{gap:5px}
+    .chip{font-size:10px;padding:4px 8px}
+    .team{font-size:10px;margin-top:7px}
+    .eyebrow{font-size:9px;padding:4px 9px;letter-spacing:.12em}
+    .caption{position:static;margin:7px 14px 10px;max-width:none;font-size:10px;line-height:1.35}
+    .mollabel{font-size:10.5px}
+    .veil{background:linear-gradient(180deg,rgba(6,21,30,.10) 0%,rgba(6,21,30,.55) 26%,rgba(6,21,30,.93) 42%,rgba(6,21,30,.94) 100%)}
+  }
+  @media (prefers-reduced-motion: reduce){ .mollabel{transition:none} }
+</style></head><body>
+<div class="hero">
+  <canvas id="net" aria-hidden="true"></canvas>
+  <div class="veil"></div>
+  <div class="content">
+    <span class="eyebrow">Science Beyond Boundaries · AI in drug discovery</span>
+    <h1>See a molecule the way a <em>scientist</em> does.</h1>
+    <p class="tag">Real chemistry, real Tox21 data, twelve trained models. Draw a structure, read its
+    drug-likeness, and screen it against lab assays in seconds.</p>
+    <div class="chips" id="chips"></div>
+    <p class="team" id="team"></p>
+  </div>
+  <div class="mollabel" id="mollabel"></div>
+  <p class="caption">Illustration: a simplified picture of molecules, DNA and atoms.
+  It is not a simulation and does not show real results.</p>
+</div>
+<script>
+"use strict";
+/* DrugLens AI — Home hero. A procedural 3D illustration: DNA, molecules, an
+   atom and a stylised binding event. No library, no image, no CDN. All of it is
+   drawn with canvas 2D, our own projection and pre-shaded sphere sprites.
+
+   What is real: the molecule shapes come from the seven PubChem reference
+   molecules in assets/data/examples.json, with 3D coordinates from RDKit
+   (utils/molecule_shapes.py). Everything else is a stylised drawing. The scene
+   shows no prediction, no number and no drug-target claim. */
+const DATA = __PAYLOAD__;
+const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('net');
+let ctx = canvas.getContext('2d', { alpha: true });
+let W = 1, H = 1, DPR = 1, narrow = false;
+let stage = { x0: 0, y0: 0, w: 1, h: 1, cx: 0, cy: 0, scale: 60 };
+let running = false, lastFrame = 0, startAt = 0, vibePhase = 0;
+window.__dlHeroFrames = 0;
+window.__dlHeroState = 'approach';
+window.__dlHeroScene = 'molecule';
+window.__dlHeroSprites = 0;
+window.__dlHeroPaused = false;
+window.__dlHeroLoopMs = 0;
+/* Streamlit can replace this iframe on a rerun. The parent page keeps the loop
+   clock, so a replaced iframe resumes the same scene instead of starting over. */
+const PARENT = (() => { try { return window.parent !== window ? window.parent : null; } catch (e) { return null; } })();
+function rememberClock(ms) {
+  const epoch = String(Date.now() - ms);
+  try { if (PARENT) PARENT.__dlHeroEpoch = Number(epoch); } catch (e) { /* other origin */ }
+  try { window.sessionStorage.setItem('dlHeroEpoch', epoch); } catch (e) { /* storage off */ }
+}
+function recalledClock() {
+  let fromParent = 0, fromStore = 0;
+  try { fromParent = PARENT && PARENT.__dlHeroEpoch ? PARENT.__dlHeroEpoch : 0; } catch (e) { fromParent = 0; }
+  try { fromStore = Number(window.sessionStorage.getItem('dlHeroEpoch') || 0); } catch (e) { fromStore = 0; }
+  const best = Math.max(fromParent, fromStore);
+  return best ? Date.now() - best : 0;
+}
+
+/* ------------------------------------------------------------- data + colours */
+const COLOURS = {
+  C: '#43525B', H: '#E9F1F6', N: '#4C8CF0', O: '#E8524C', S: '#E6B54A',
+  F: '#77D2A4', Cl: '#7BC78C', Br: '#C08552', P: '#E1994F', I: '#A98BE0'
+};
+const RADII = { C: 0.60, H: 0.34, N: 0.55, O: 0.54, S: 0.66, F: 0.46, Cl: 0.60, Br: 0.66, P: 0.66, I: 0.72 };
+const BASE_AT = '#4ED9C6';   // A-T rung, calm teal
+const BASE_GC = '#E7C08C';   // G-C rung, warm sand
+const STRAND_A = '#2F86E8';
+const STRAND_B = '#1D5FC8';
+
+const hex2rgb = (hex) => {
+  const n = parseInt(hex.slice(1), 16);
+  return [n >> 16 & 255, n >> 8 & 255, n & 255];
+};
+const mix = (hex, other, t) => {
+  const a = hex2rgb(hex), b = hex2rgb(other);
+  return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * t) + ',' +
+    Math.round(a[1] + (b[1] - a[1]) * t) + ',' +
+    Math.round(a[2] + (b[2] - a[2]) * t) + ')';
+};
+
+/* Pre-shaded glossy sphere sprites: one per colour, drawn once, then blitted.
+   This is much cheaper than a radial gradient per atom on every frame. */
+const SPRITES = {};
+function ball(key, hex, size) {
+  const px = size || 128;
+  const c = document.createElement('canvas');
+  c.width = c.height = px;
+  const g = c.getContext('2d');
+  const r = px / 2 - 2;
+  const cx = px / 2, cy = px / 2;
+  const grad = g.createRadialGradient(cx - r * 0.34, cy - r * 0.38, r * 0.05, cx, cy, r);
+  grad.addColorStop(0, mix(hex, '#ffffff', 0.82));
+  grad.addColorStop(0.16, mix(hex, '#ffffff', 0.50));
+  grad.addColorStop(0.44, mix(hex, '#ffffff', 0.12));
+  grad.addColorStop(0.78, hex);
+  grad.addColorStop(1, mix(hex, '#05080a', 0.55));
+  g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = grad; g.fill();
+  // Rim light: keeps dark carbon readable on the dark hero.
+  g.beginPath(); g.arc(cx, cy, r - 1.5, 0, Math.PI * 2);
+  g.strokeStyle = mix(hex, '#dff6ff', 0.55); g.globalAlpha = 0.45; g.lineWidth = 2.4; g.stroke();
+  g.globalAlpha = 1;
+  // Soft specular dot.
+  g.beginPath(); g.ellipse(cx - r * 0.33, cy - r * 0.40, r * 0.20, r * 0.15, -0.6, 0, Math.PI * 2);
+  g.fillStyle = 'rgba(255,255,255,.85)'; g.fill();
+  return c;
+}
+function buildSprites() {
+  Object.keys(COLOURS).forEach((e) => { SPRITES[e] = ball(e, COLOURS[e]); });
+  SPRITES.A = ball('A', STRAND_A);
+  SPRITES.B = ball('B', STRAND_B, 96);
+  SPRITES.at = ball('at', BASE_AT, 64);
+  SPRITES.gc = ball('gc', BASE_GC, 64);
+  SPRITES.red = ball('red', '#E8524C', 96);
+  SPRITES.blue = ball('blue', '#4C8CF0', 96);
+}
+
+/* --------------------------------------------------------------- geometry */
+function rot(p, ax, ay, az) {
+  let c1 = Math.cos(ax), s1 = Math.sin(ax), y = p.y * c1 - p.z * s1, z = p.y * s1 + p.z * c1;
+  let c2 = Math.cos(ay), s2 = Math.sin(ay), x = p.x * c2 + z * s2;
+  z = -p.x * s2 + z * c2;
+  let c3 = Math.cos(az ?? 0), s3 = Math.sin(az ?? 0);
+  const x2 = x * c3 - y * s3;
+  y = x * s3 + y * c3;
+  return { x: x2, y: y, z: z };
+}
+const CAM_DIST = 9;
+function project(p) {
+  const z = p.z + CAM_DIST;
+  if (z < 0.8) return null;
+  const f = stage.scale * CAM_DIST / z;
+  return { x: stage.cx + p.x * f, y: stage.cy - p.y * f, s: f, z: p.z };
+}
+function depthAlpha(z, base) {
+  const t = Math.max(0, Math.min(1, (z + 6) / 12));
+  return base * (0.42 + 0.58 * t);
+}
+
+/* A layer collects draw closures with a depth, then draws far parts first. */
+function Layer() { this.items = []; }
+Layer.prototype.sphere = function (p, worldR, key, alpha) {
+  const q = project(p);
+  if (!q) return;
+  const r = worldR * q.s;
+  const sprite = SPRITES[key];
+  const a = depthAlpha(p.z, alpha);
+  if (r < 0.4) return;
+  this.items.push({ z: p.z, d: () => {
+    ctx.globalAlpha = a;
+    ctx.drawImage(sprite, q.x - r, q.y - r, r * 2, r * 2);
+    ctx.globalAlpha = 1;
+  } });
+};
+Layer.prototype.stick = function (a, b, worldR, colour, alpha) {
+  const pa = project(a), pb = project(b);
+  if (!pa || !pb) return;
+  const w = Math.max(1.1, worldR * (pa.s + pb.s) * 0.5);
+  const z = (a.z + b.z) / 2;
+  const al = depthAlpha(z, alpha);
+  this.items.push({ z: z, d: () => {
+    ctx.globalAlpha = al;
+    ctx.strokeStyle = colour;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.22)';
+    ctx.lineWidth = Math.max(0.8, w * 0.30);
+    ctx.beginPath(); ctx.moveTo(pa.x - w * 0.16, pa.y - w * 0.16);
+    ctx.lineTo(pb.x - w * 0.16, pb.y - w * 0.16); ctx.stroke();
+    ctx.globalAlpha = 1;
+  } });
+};
+Layer.prototype.capsule = function (a, b, worldR, key, alpha) {
+  const pa = project(a), pb = project(b);
+  if (!pa || !pb) return;
+  const r = worldR * (pa.s + pb.s) * 0.5;
+  const al = depthAlpha((a.z + b.z) / 2, alpha);
+  this.items.push({ z: (a.z + b.z) / 2, d: () => {
+    ctx.globalAlpha = al;
+    ctx.strokeStyle = key;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = r * 2;
+    ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+    ctx.strokeStyle = 'rgba(220,244,255,.30)';
+    ctx.lineWidth = Math.max(0.8, r * 0.55);
+    ctx.beginPath(); ctx.moveTo(pa.x, pa.y - r * 0.42); ctx.lineTo(pb.x, pb.y - r * 0.42); ctx.stroke();
+    ctx.globalAlpha = 1;
+  } });
+};
+Layer.prototype.draw = function () {
+  this.items.sort((a, b) => a.z - b.z);
+  for (let i = 0; i < this.items.length; i++) this.items[i].d();
+  this.items.length = 0;
+};
+
+/* --------------------------------------------------------------- molecules */
+const MOLS = (DATA.shapes || []).map((mol) => {
+  const atoms = mol.atoms.map((a) => ({ e: a.e, x: a.x, y: a.y, z: a.z || 0 }));
+  let sx = 0, sy = 0, sz = 0;
+  atoms.forEach((a) => { sx += a.x; sy += a.y; sz += a.z; });
+  const n = Math.max(1, atoms.length);
+  const c = { x: sx / n, y: sy / n, z: sz / n };
+  let radius = 0.5;
+  atoms.forEach((a) => {
+    a.x -= c.x; a.y -= c.y; a.z -= c.z;
+    radius = Math.max(radius, Math.hypot(a.x, a.y, a.z) + (RADII[a.e] || 0.5));
+  });
+  return { name: mol.name, atoms: atoms, bonds: mol.bonds || [], radius: radius };
+});
+window.__dlHeroSprites = MOLS.length;
+
+function drawBallMolecule(layer, mol, opts) {
+  const rotX = opts.rx, rotY = opts.ry, fit = opts.fit, alpha = opts.alpha;
+  const unit = fit / mol.radius;
+  const pts = mol.atoms.map((a) => {
+    const p = rot(a, rotX, rotY, 0);
+    return { p: { x: p.x * unit, y: p.y * unit, z: p.z * unit }, e: a.e };
+  });
+  mol.bonds.forEach((b) => {
+    const a1 = pts[b.a], a2 = pts[b.b];
+    if (!a1 || !a2) return;
+    layer.stick(a1.p, a2.p, 0.15, 'rgba(206,220,228,.80)', alpha);
+    if (b.o === 2) {
+      layer.stick({ x: a1.p.x + 0.26, y: a1.p.y + 0.26, z: a1.p.z },
+                  { x: a2.p.x + 0.26, y: a2.p.y + 0.26, z: a2.p.z },
+                  0.11, 'rgba(206,220,228,.72)', alpha);
+    }
+  });
+  pts.forEach((a) => layer.sphere(a.p, RADII[a.e] || 0.5, a.e, alpha));
+}
+/* --------------------------------------------------------------- DNA layer */
+const DNA = { L: 20, R: 2.3, turns: 3.2 };
+
+function dnaBeads() {
+  const count = narrow ? 46 : 68;
+  const out = [];
+  for (let i = 0; i <= count; i++) out.push(i / count);
+  return out;
+}
+
+function drawDNA(T, alpha) {
+  const layer = new Layer();
+  const savedScale = stage.scale;
+  stage.scale = narrow ? stage.w / 13 : stage.w / 16.5;
+  const phase = T * 0.34;
+  const ax = 0.62, ay = 0.30 + Math.sin(T * 0.05) * 0.05, az = -0.56;
+  const us = dnaBeads();
+  const count = us.length - 1;
+
+  const point = (u, off) => {
+    const a = u * DNA.turns * Math.PI * 2 + phase + off;
+    return rot({ x: (u - 0.5) * DNA.L, y: Math.cos(a) * DNA.R, z: Math.sin(a) * DNA.R }, ax, ay, az);
+  };
+
+  for (let s = 0; s < 2; s++) {
+    const off = s * Math.PI;
+    let prev = null;
+    for (let i = 0; i <= count; i++) {
+      const p = point(us[i], off);
+      if (prev && i % 2 === 0) layer.capsule(prev, p, 0.34, s ? STRAND_B : STRAND_A, alpha * 0.92);
+      layer.sphere(p, 0.38, s ? 'B' : 'A', alpha);
+      prev = p;
+    }
+  }
+
+  const rungs = narrow ? 18 : 26;
+  for (let i = 0; i < rungs; i++) {
+    const u = (i + 0.5) / rungs;
+    const a = point(u, 0), b = point(u, Math.PI);
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 };
+    const col = i % 2 ? BASE_GC : BASE_AT;
+    layer.stick(a, mid, 0.12, col, alpha * 0.95);
+    layer.stick(mid, b, 0.12, col, alpha * 0.95);
+    layer.sphere(mid, 0.15, i % 2 ? 'gc' : 'at', alpha);
+  }
+  layer.draw();
+  stage.scale = savedScale;
+}
+
+/* The DNA back layer turns slowly, so it is drawn into an offscreen buffer at
+   18 fps and blitted. The main scenes still draw every frame. */
+const dnaBuf = document.createElement('canvas');
+const dnaBufCtx = dnaBuf.getContext('2d');
+let dnaKey = -1;
+function drawDNALayer(T, alpha) {
+  const key = Math.floor(T * 18);
+  if (key !== dnaKey) {
+    dnaKey = key;
+    dnaBufCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    dnaBufCtx.clearRect(0, 0, W, H);
+    const saved = ctx;
+    ctx = dnaBufCtx;
+    drawDNA(T, alpha);
+    ctx = saved;
+  }
+  ctx.globalAlpha = 1;
+  ctx.drawImage(dnaBuf, 0, 0, W, H);
+}
+
+/* --------------------------------------------------------------- extras */
+const HEXES = [];
+function seedExtras() {
+  HEXES.length = 0;
+  const n = narrow ? 3 : 6;
+  for (let i = 0; i < n; i++) {
+    HEXES.push({
+      x: 0.40 + ((i * 0.37 + 0.13) % 0.58),
+      y: 0.08 + ((i * 0.53 + 0.07) % 0.82),
+      r: (narrow ? 14 : 22) + (i % 3) * 9,
+      spin: 0.05 + (i % 4) * 0.02,
+      drift: 0.4 + (i % 3) * 0.25,
+    });
+  }
+}
+function drawExtras(T, alpha) {
+  ctx.save();
+  HEXES.forEach((h, i) => {
+    const x = (h.x + Math.sin(T * 0.05 * h.drift + i) * 0.012) * W;
+    const y = (h.y + Math.cos(T * 0.04 * h.drift + i) * 0.02) * H;
+    const r0 = T * h.spin + i;
+    ctx.beginPath();
+    for (let k = 0; k < 6; k++) {
+      const a = r0 + k * Math.PI / 3;
+      const px = x + Math.cos(a) * h.r, py = y + Math.sin(a) * h.r * 0.92;
+      if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(127,227,217,' + (0.075 * alpha).toFixed(3) + ')';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(127,227,217,' + (0.018 * alpha).toFixed(3) + ')';
+    ctx.fill();
+  });
+  const dots = narrow ? 10 : 22;
+  for (let i = 0; i < dots; i++) {
+    const x = ((i * 127.3) % W);
+    const y = ((i * 83.7) % H) + Math.sin(T * 0.35 + i) * 3;
+    ctx.beginPath();
+    ctx.arc(x, y, 0.9 + (i % 3) * 0.35, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(214,240,247,' + (0.10 + 0.05 * Math.sin(T + i)).toFixed(3) + ')';
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* --------------------------------------------------------------- atom scene */
+const ATOM_NUCLEUS = [
+  { x: -0.46, y: 0.12, z: 0.34, c: 'red' },
+  { x: 0.42, y: 0.28, z: 0.06, c: 'blue' },
+  { x: 0.02, y: -0.40, z: 0.36, c: 'blue' },
+  { x: 0.32, y: -0.32, z: -0.30, c: 'red' },
+  { x: -0.36, y: -0.26, z: -0.24, c: 'red' },
+  { x: -0.13, y: 0.46, z: -0.32, c: 'blue' },
+  { x: 0.11, y: 0.02, z: -0.58, c: 'blue' },
+  { x: -0.08, y: 0.07, z: 0.66, c: 'red' },
+];
+const ORBIT_TILT = [
+  { x: 0.30, y: 0.00, speed: 0.55 },
+  { x: 1.15, y: 1.25, speed: -0.42 },
+  { x: -0.70, y: 2.25, speed: 0.35 },
+  { x: 1.42, y: 0.55, speed: -0.30 },
+];
+
+function drawAtom(T, alpha) {
+  const R = Math.min(stage.w, stage.h) / stage.scale * 0.35;
+  const spin = T * 0.22;
+  const rings = narrow ? 3 : 4;
+  const centre = project({ x: 0, y: 0, z: 0 });
+
+  if (centre) {
+    const rad = R * stage.scale * 1.25;
+    const g = ctx.createRadialGradient(centre.x, centre.y, 2, centre.x, centre.y, rad);
+    g.addColorStop(0, 'rgba(86,226,208,' + (0.16 * alpha).toFixed(3) + ')');
+    g.addColorStop(0.45, 'rgba(64,190,200,' + (0.055 * alpha).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(26,120,150,0)');
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(centre.x, centre.y, rad, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Orbits: circles in 3D, tilted in different planes, glowing teal.
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  for (let i = 0; i < rings; i++) {
+    const tilt = ORBIT_TILT[i];
+    const pts = [];
+    for (let k = 0; k <= 72; k++) {
+      const a = (k / 72) * Math.PI * 2;
+      const p = rot({ x: Math.cos(a) * R, y: 0, z: Math.sin(a) * R }, tilt.x, tilt.y + spin * 0.35, 0);
+      const q = project(p);
+      if (q) pts.push(q);
+    }
+    if (pts.length < 8) continue;
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.beginPath();
+      pts.forEach((q, k) => (k ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
+      ctx.strokeStyle = pass === 0 ? 'rgba(72,226,204,.13)' : 'rgba(126,246,228,.55)';
+      ctx.lineWidth = pass === 0 ? 7 : 1.5;
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+
+  // Electrons with soft light trails.
+  ctx.save();
+  for (let i = 0; i < rings; i++) {
+    const tilt = ORBIT_TILT[i];
+    const perRing = i === 0 ? 2 : 1;
+    for (let e = 0; e < perRing; e++) {
+      const base = T * tilt.speed + i * 1.7 + e * Math.PI;
+      for (let k = 9; k >= 0; k--) {
+        const a = base - k * 0.055;
+        const p = rot({ x: Math.cos(a) * R, y: 0, z: Math.sin(a) * R }, tilt.x, tilt.y + spin * 0.35, 0);
+        const q = project(p);
+        if (!q) continue;
+        const fade = (1 - k / 10) * alpha;
+        const rr = (k === 0 ? 0.115 : 0.075 - k * 0.004) * q.s;
+        ctx.beginPath();
+        ctx.arc(q.x, q.y, Math.max(0.7, rr), 0, Math.PI * 2);
+        ctx.fillStyle = k === 0
+          ? 'rgba(196,255,246,' + (0.95 * fade).toFixed(3) + ')'
+          : 'rgba(112,238,220,' + (0.42 * fade).toFixed(3) + ')';
+        ctx.fill();
+      }
+    }
+  }
+  ctx.restore();
+
+  // Nucleus: small red and blue spheres, depth sorted.
+  const layer = new Layer();
+  ATOM_NUCLEUS.forEach((a, i) => {
+    const t = T * 0.35 + i;
+    const p = rot({ x: a.x + Math.sin(t) * 0.03, y: a.y + Math.cos(t) * 0.03, z: a.z }, 0.35, spin, 0.2);
+    layer.sphere(p, 0.58, a.c, alpha);
+  });
+  layer.draw();
+}
+/* --------------------------------------------------------------- molecule scene */
+const molLabel = document.getElementById('mollabel');
+function drawMoleculeScene(T, alpha, index) {
+  const mol = MOLS.length ? MOLS[index % MOLS.length] : null;
+  if (!mol) return;
+  const fit = Math.min(stage.w, stage.h) / stage.scale * 0.36;
+  const layer = new Layer();
+  drawBallMolecule(layer, mol, {
+    rx: 0.55 + Math.sin(T * 0.20) * 0.55,
+    ry: T * 0.34 + index * 0.8,
+    fit: fit,
+    alpha: alpha,
+  });
+  layer.draw();
+}
+
+function placeLabel(show, text, x, y) {
+  if (!show) { molLabel.classList.remove('on'); return; }
+  molLabel.textContent = text;
+  molLabel.style.left = Math.round(x) + 'px';
+  molLabel.style.top = Math.round(y) + 'px';
+  molLabel.style.transform = 'translate(-50%,0)';
+  molLabel.classList.add('on');
+}
+
+/* --------------------------------------------------------------- binding scene */
+function receptorGeometry() {
+  const unit = Math.min(stage.w, stage.h);
+  const cx = stage.cx + stage.w * 0.06;
+  const cy = stage.cy + (narrow ? -stage.h * 0.04 : 0);
+  return { cx: cx, cy: cy, r: unit * 0.150 };
+}
+function pocketPoint() {
+  const g = receptorGeometry();
+  // The mouth of the cavity: the molecule sits here, half in, half out.
+  return { x: g.cx - g.r * 1.30, y: g.cy };
+}
+
+function drawReceptor(glow, alpha) {
+  const g = receptorGeometry();
+  const lobes = [
+    [-1.02, 0.02, 1.00], [-0.42, -0.76, 0.90], [0.32, -0.84, 0.93], [1.06, -0.08, 0.96],
+    [0.40, 0.78, 0.86], [-0.40, 0.78, 0.82], [-1.34, 0.92, 0.60], [1.34, 0.90, 0.58],
+  ];
+  ctx.save();
+  ctx.globalAlpha = alpha;
+
+  // Soft shadow behind the body, so it lifts off the DNA.
+  const sh = ctx.createRadialGradient(g.cx + g.r * 0.2, g.cy + g.r * 0.24, g.r * 0.4,
+                                      g.cx + g.r * 0.2, g.cy + g.r * 0.24, g.r * 1.95);
+  sh.addColorStop(0, 'rgba(2,10,16,.60)');
+  sh.addColorStop(1, 'rgba(2,10,16,0)');
+  ctx.fillStyle = sh;
+  ctx.beginPath(); ctx.arc(g.cx + g.r * 0.2, g.cy + g.r * 0.24, g.r * 1.95, 0, Math.PI * 2); ctx.fill();
+
+  if (glow > 0.01) {
+    const rg = ctx.createRadialGradient(g.cx - g.r * 0.7, g.cy, 2, g.cx - g.r * 0.7, g.cy, g.r * 2.2);
+    rg.addColorStop(0, 'rgba(95,227,212,' + (0.32 * glow).toFixed(3) + ')');
+    rg.addColorStop(1, 'rgba(95,227,212,0)');
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.arc(g.cx - g.r * 0.7, g.cy, g.r * 2.2, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // One surface, not a pile of circles: a single path of overlapping lobes,
+  // filled with one gradient, then a soft rim glow around the whole body.
+  const body = new Path2D();
+  lobes.forEach((l) => {
+    body.moveTo(g.cx + l[0] * g.r + l[2] * g.r, g.cy + l[1] * g.r);
+    body.arc(g.cx + l[0] * g.r, g.cy + l[1] * g.r, l[2] * g.r, 0, Math.PI * 2);
+  });
+  const skin = ctx.createRadialGradient(g.cx - g.r * 0.55, g.cy - g.r * 0.75, g.r * 0.10,
+                                        g.cx + g.r * 0.1, g.cy + g.r * 0.2, g.r * 2.1);
+  skin.addColorStop(0, 'rgba(226,255,255,.86)');
+  skin.addColorStop(0.20, 'rgba(158,232,240,.78)');
+  skin.addColorStop(0.52, 'rgba(74,160,186,.82)');
+  skin.addColorStop(0.82, 'rgba(26,92,120,.88)');
+  skin.addColorStop(1, 'rgba(10,44,64,.92)');
+  ctx.save();
+  ctx.shadowColor = 'rgba(150,250,240,' + (0.35 + 0.35 * glow).toFixed(3) + ')';
+  ctx.shadowBlur = 26;
+  ctx.fillStyle = skin;
+  ctx.fill(body);
+  ctx.restore();
+  ctx.save();
+  ctx.clip(body);
+  const sheen = ctx.createLinearGradient(g.cx - g.r, g.cy - g.r, g.cx + g.r * 0.6, g.cy + g.r);
+  sheen.addColorStop(0, 'rgba(255,255,255,.34)');
+  sheen.addColorStop(0.45, 'rgba(255,255,255,.05)');
+  sheen.addColorStop(1, 'rgba(6,30,44,.22)');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(g.cx - g.r * 2.4, g.cy - g.r * 2.4, g.r * 4.8, g.r * 4.8);
+  ctx.restore();
+
+  // The pocket: a clear, dark cavity facing the incoming molecule.
+  const px = g.cx - g.r * 1.02, py = g.cy;
+  const cav = ctx.createRadialGradient(px - g.r * 0.22, py - g.r * 0.18, 2, px, py, g.r * 1.15);
+  cav.addColorStop(0, 'rgba(1,9,14,.98)');
+  cav.addColorStop(0.55, 'rgba(3,20,30,.94)');
+  cav.addColorStop(0.88, 'rgba(9,44,60,.55)');
+  cav.addColorStop(1, 'rgba(16,64,82,.10)');
+  ctx.beginPath();
+  ctx.ellipse(px, py, g.r * 0.95, g.r * 1.32, 0, 0, Math.PI * 2);
+  ctx.fillStyle = cav; ctx.fill();
+  ctx.strokeStyle = 'rgba(2,10,16,.80)';
+  ctx.lineWidth = 7; ctx.stroke();
+  ctx.strokeStyle = 'rgba(160,255,240,' + (0.60 + 0.40 * glow).toFixed(3) + ')';
+  ctx.lineWidth = 3.0; ctx.stroke();
+  if (glow > 0.05) {
+    const ig = ctx.createRadialGradient(px, py, 2, px, py, g.r * 1.1);
+    ig.addColorStop(0, 'rgba(150,252,238,' + (0.32 * glow).toFixed(3) + ')');
+    ig.addColorStop(1, 'rgba(150,252,238,0)');
+    ctx.fillStyle = ig;
+    ctx.beginPath(); ctx.ellipse(px, py, g.r * 0.93, g.r * 1.30, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+const BIND = { approach: 3000, dock: 1000, bound: 3000, release: 2000 };
+const BIND_TOTAL = BIND.approach + BIND.dock + BIND.bound + BIND.release;
+
+function bezier(a, c, b, t) {
+  const u = 1 - t;
+  return { x: u * u * a.x + 2 * u * t * c.x + t * t * b.x,
+           y: u * u * a.y + 2 * u * t * c.y + t * t * b.y };
+}
+const ease = (p) => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
+
+function drawBinding(T, alpha, age0) {
+  const age = age0 % BIND_TOTAL;
+  const mol = MOLS.length ? MOLS[Math.min(3, MOLS.length - 1)] : null;
+  const pocket = pocketPoint();
+  const start = { x: stage.x0 + stage.w * 1.02, y: stage.cy - stage.h * 0.30 };
+  const ctrl = { x: pocket.x + stage.w * 0.20, y: pocket.y - stage.h * 0.30 };
+  const exit = { x: stage.x0 + stage.w * 1.05, y: stage.cy - stage.h * 0.34 };
+  const ctrl2 = { x: pocket.x + stage.w * 0.24, y: pocket.y - stage.h * 0.24 };
+
+  let pos = pocket, tumble = 0, glow = 0, bonds = 0, state = 'approach', spin = 5.0;
+  if (age < BIND.approach) {
+    const p = ease(age / BIND.approach);
+    pos = bezier(start, ctrl, pocket, p);
+    spin = 5.0 * (1 - p) + 0.2;
+    glow = Math.max(0, (age - BIND.approach * 0.75) / (BIND.approach * 0.25)) * 0.45;
+  } else if (age < BIND.approach + BIND.dock) {
+    const p = (age - BIND.approach) / BIND.dock;
+    pos = { x: pocket.x + Math.sin(p * Math.PI) * 1.2, y: pocket.y };
+    spin = 0.2 * (1 - p); glow = 0.45 + 0.55 * p; bonds = p; state = 'dock';
+  } else if (age < BIND.approach + BIND.dock + BIND.bound) {
+    const p = (age - BIND.approach - BIND.dock) / BIND.bound;
+    pos = { x: pocket.x + Math.sin(p * Math.PI * 2) * 1.4, y: pocket.y };
+    spin = 0; glow = 0.82 + 0.13 * Math.sin(p * Math.PI * 3); bonds = 1; state = 'bound';
+  } else {
+    const p = ease((age - BIND.approach - BIND.dock - BIND.bound) / BIND.release);
+    pos = bezier(pocket, ctrl2, exit, p);
+    spin = 0.4 * p; glow = Math.max(0, 0.8 - p * 1.6); bonds = Math.max(0, 1 - p * 1.8);
+    state = 'release';
+  }
+  window.__dlBindState = state;
+
+  drawReceptor(glow, alpha);
+
+  if (!mol) return;
+  const fit = Math.min(stage.w, stage.h) / stage.scale * (narrow ? 0.142 : 0.165);
+  const layer = new Layer();
+  const savedCx = stage.cx, savedCy = stage.cy;
+  stage.cx = pos.x; stage.cy = pos.y;
+  drawBallMolecule(layer, mol, { rx: 0.9 + Math.sin(T * 0.4) * 0.15, ry: spin + T * 0.05, fit: fit, alpha: alpha });
+  layer.draw();
+
+  // Hydrogen bonds: thin dotted lines from the molecule into the cavity.
+  if (bonds > 0.02) {
+    const g = receptorGeometry();
+    const pulse = 0.70 + 0.30 * Math.sin(T * 3.4);
+    const Rm = fit * stage.scale;
+    const rim = [
+      { x: g.cx - g.r * 0.15, y: g.cy - g.r * 1.18 },
+      { x: g.cx + g.r * 0.62, y: g.cy + g.r * 0.20 },
+      { x: g.cx - g.r * 0.30, y: g.cy + g.r * 1.18 },
+    ];
+    const pairs = rim.map((target) => {
+      const dx = target.x - pos.x, dy = target.y - pos.y;
+      const len = Math.hypot(dx, dy) || 1;
+      return { a: { x: pos.x + dx / len * Rm * 0.92, y: pos.y + dy / len * Rm * 0.92 }, b: target };
+    });
+    ctx.save();
+    ctx.lineCap = 'round';
+    pairs.forEach((pair) => {
+      ctx.beginPath();
+      ctx.setLineDash([3, 4]);
+      ctx.lineDashOffset = -T * 26;
+      ctx.strokeStyle = 'rgba(190,255,244,' + (0.95 * bonds * pulse * alpha).toFixed(3) + ')';
+      ctx.lineWidth = 2.6;
+      ctx.moveTo(pair.a.x, pair.a.y);
+      ctx.lineTo(pair.b.x, pair.b.y);
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+  stage.cx = savedCx; stage.cy = savedCy;
+}
+
+/* --------------------------------------------------------------- scheduler */
+const SLOTS = [
+  { id: 'molecule', dur: 9500 },
+  { id: 'atom', dur: 9000 },
+  { id: 'binding', dur: 10000 },
+];
+const TOTAL = SLOTS.reduce((n, s) => n + s.dur, 0);
+const FADE = 1300;
+const smooth = (x) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
+
+function sceneWeights(ms) {
+  let acc = 0;
+  const out = [];
+  SLOTS.forEach((slot, i) => {
+    const start = acc;
+    acc += slot.dur;
+    let age = ms - start;
+    if (age < 0) age += TOTAL;
+    const fin = smooth(age / FADE);
+    const fout = smooth((slot.dur - age) / FADE);
+    const a = (age < slot.dur ? Math.min(fin, fout) : 0);
+    if (a > 0.004) out.push({ slot: slot, index: i, age: age, alpha: a });
+  });
+  return out;
+}
+
+/* --------------------------------------------------------------- frame */
+function drawFrame(now, still) {
+  ctx.clearRect(0, 0, W, H);
+  const T = still ? 6 : (now - startAt) / 1000;
+  const scenes = still ? [] : sceneWeights((now - startAt) % TOTAL);
+  let leadNow = scenes[0] || null;
+  scenes.forEach((sc) => { if (!leadNow || sc.alpha > leadNow.alpha) leadNow = sc; });
+  const dnaAlpha = !leadNow ? 0.60 : leadNow.slot.id === 'molecule' ? 0.60
+    : leadNow.slot.id === 'atom' ? 0.44 : 0.34;
+  drawExtras(T * 0.8, 1);
+  drawDNALayer(T, narrow ? dnaAlpha * 0.92 : dnaAlpha);
+
+  if (still) {
+    drawReceptor(0.6, 1);
+    if (MOLS.length) {
+      const pocket = pocketPoint();
+      const savedCx = stage.cx, savedCy = stage.cy;
+      stage.cx = pocket.x; stage.cy = pocket.y;
+      const layer = new Layer();
+      drawBallMolecule(layer, MOLS[Math.min(3, MOLS.length - 1)], {
+        rx: 0.9, ry: 5.2, fit: Math.min(stage.w, stage.h) / stage.scale * 0.22, alpha: 1,
+      });
+      layer.draw();
+      stage.cx = savedCx; stage.cy = savedCy;
+    }
+    window.__dlHeroFrames++;
+    return;
+  }
+
+  const ms = (now - startAt) % TOTAL;
+  const lead = leadNow;
+  window.__dlHeroScene = lead ? lead.slot.id : 'molecule';
+  window.__dlHeroState = lead && lead.slot.id === 'binding' ? (window.__dlBindState || 'approach')
+    : window.__dlHeroScene;
+
+  const cycleIndex = Math.floor((now - startAt) / TOTAL);
+
+  scenes.forEach((s) => {
+    if (s.slot.id === 'molecule') drawMoleculeScene(T, s.alpha, cycleIndex);
+    else if (s.slot.id === 'atom') drawAtom(T, s.alpha);
+    else drawBinding(T, s.alpha, s.age);
+  });
+
+  const activeMol = scenes.find((s) => s.slot.id === 'molecule' && s.alpha > 0.55);
+  if (activeMol && MOLS.length) {
+    const mol = MOLS[cycleIndex % MOLS.length];
+    const fitPx = Math.min(stage.w, stage.h) * 0.36;
+    const labelY = narrow ? H * 0.30 : Math.min(H - 44, stage.cy + fitPx + 24);
+    const labelX = narrow ? W * 0.70 : stage.cx;
+    placeLabel(true, mol.name, labelX, labelY);
+  } else {
+    placeLabel(false, '', 0, 0);
+  }
+  if (!scenes.length) window.__dlHeroState = 'idle';
+  window.__dlHeroLoopMs = ms;
+  if ((window.__dlHeroFrames & 31) === 0) rememberClock(ms);
+  if (!window.__dlHeroBoot) window.__dlHeroBoot = Math.round(performance.now());
+  window.__dlHeroFrames++;
+}
+
+/* --------------------------------------------------------------- lifecycle */
+function resize() {
+  const rect = canvas.getBoundingClientRect();
+  W = Math.max(1, rect.width);
+  H = Math.max(1, rect.height);
+  DPR = Math.min(window.devicePixelRatio || 1, W < 700 ? 1.5 : 2);
+  canvas.width = Math.round(W * DPR);
+  canvas.height = Math.round(H * DPR);
+  dnaBuf.width = canvas.width; dnaBuf.height = canvas.height;
+  dnaKey = -1;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  narrow = W < 700;
+  stage = narrow
+    ? { x0: 0, y0: 0, w: W, h: H * 0.34, cx: W * 0.52, cy: H * 0.165, scale: 1 }
+    : { x0: W * 0.44, y0: 0, w: W * 0.56, h: H, cx: W * 0.44 + W * 0.56 * 0.52, cy: H * 0.52, scale: 1 };
+  stage.scale = Math.min(stage.w, stage.h) / 7.0;
+  seedExtras();
+  if (REDUCE) drawFrame(0, true);
+}
+
+function loop(now) {
+  if (!running) return;
+  requestAnimationFrame(loop);
+  if (document.hidden) { window.__dlHeroPaused = true; return; }
+  if (!startAt) {
+    const resumed = recalledClock();
+    startAt = now - 1200 - (resumed ? resumed % TOTAL : 0);
+  }
+  if (now - lastFrame < 15) return;   // cap at about 60 fps
+  lastFrame = now;
+  window.__dlHeroPaused = false;
+window.__dlHeroLoopMs = 0;
+/* Streamlit can replace this iframe on a rerun. The parent page keeps the loop
+   clock, so a replaced iframe resumes the same scene instead of starting over. */
+const PARENT = (() => { try { return window.parent !== window ? window.parent : null; } catch (e) { return null; } })();
+function rememberClock(ms) {
+  const epoch = String(Date.now() - ms);
+  try { if (PARENT) PARENT.__dlHeroEpoch = Number(epoch); } catch (e) { /* other origin */ }
+  try { window.sessionStorage.setItem('dlHeroEpoch', epoch); } catch (e) { /* storage off */ }
+}
+function recalledClock() {
+  let fromParent = 0, fromStore = 0;
+  try { fromParent = PARENT && PARENT.__dlHeroEpoch ? PARENT.__dlHeroEpoch : 0; } catch (e) { fromParent = 0; }
+  try { fromStore = Number(window.sessionStorage.getItem('dlHeroEpoch') || 0); } catch (e) { fromStore = 0; }
+  const best = Math.max(fromParent, fromStore);
+  return best ? Date.now() - best : 0;
+}
+  drawFrame(now, false);
+}
+
+function start() {
+  if (running || REDUCE) return;
+  running = true;
+  requestAnimationFrame(loop);
+}
+function stop() { running = false; }
+
+document.getElementById('chips').innerHTML =
+  '<span class="chip"><b>' + DATA.molecules.toLocaleString() + '</b> molecules learned from</span>' +
+  '<span class="chip"><b>' + DATA.endpoints + '</b> Tox21 assays</span>' +
+  '<span class="chip">mean test ROC-AUC <b>' + DATA.auc + '</b></span>' +
+  '<span class="chip">best endpoint <b>' + DATA.best + '</b></span>';
+document.getElementById('team').innerHTML = '<b>' + DATA.teamName + '</b> · ' +
+  DATA.team.replace('Built by ' + DATA.teamName + ': ', '');
+
+buildSprites();
+resize();
+window.addEventListener('resize', () => { resize(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { stop(); window.__dlHeroPaused = true; }
+  else if (!REDUCE) { stop(); lastFrame = 0; start(); }
+});
+/* Test helper: jump to a point in the loop, so a test can capture an exact scene. */
+window.__dlHeroSeek = function (seconds) {
+  startAt = performance.now() - Math.max(0, seconds) * 1000;
+  rememberClock((Math.max(0, seconds) * 1000) % TOTAL);
+  lastFrame = 0;
+  if (!running && !REDUCE) start();
+  if (REDUCE) drawFrame(0, true);
+};
+
+if (REDUCE) drawFrame(0, true); else start();
+</script></body></html>

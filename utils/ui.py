@@ -169,6 +169,14 @@ html, body { background: var(--dl-bg) !important; }
   }
 }
 
+/* The two browser-bridge components (sessionStorage load and save) carry no
+   visible content. Take them out of the flow so no empty band sits above the
+   page header, but keep them in the DOM so the bridge still runs. */
+.st-key-dl_persist_load, .st-key-dl_persist_save {
+  position: absolute !important; width: 1px !important; height: 1px !important;
+  overflow: hidden !important; opacity: 0 !important; pointer-events: none !important;
+}
+
 /* Hide Streamlit's own chrome so the product's identity shows instead. */
 #MainMenu, footer, [data-testid="stDecoration"], [data-testid="stStatusWidget"],
 [data-testid="stAppDeployButton"], [data-testid="stHeaderActionElements"],
