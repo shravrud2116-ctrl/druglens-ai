@@ -1,0 +1,222 @@
+/* Print stylesheet for the DrugLens AI project guide (rendered to PDF). */
+@page {
+  size: A4;
+  margin: 18mm 16mm 20mm 16mm;
+}
+
+:root {
+  --ink: #0B1F2A;
+  --ink-2: #17394a;
+  --body: #22343e;
+  --muted: #5d7480;
+  --line: #d6e2e8;
+  --card: #f4f9fb;
+  --brand: #0f7f6d;
+  --brand-soft: #e6f5f1;
+  --warn: #8a5300;
+  --warn-soft: #fdf3e3;
+  --bad: #9d2c2c;
+  --bad-soft: #fdecec;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 10.5pt; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", "Inter", system-ui, sans-serif;
+  color: var(--body);
+  line-height: 1.5;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+h1, h2, h3, h4 {
+  font-family: "Segoe UI Semibold", "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+
+h1 { font-size: 24pt; letter-spacing: -0.02em; }
+h2 {
+  font-size: 15pt;
+  margin: 22px 0 10px;
+  padding-bottom: 5px;
+  border-bottom: 2px solid var(--brand);
+  page-break-after: avoid;
+}
+h3 { font-size: 11.5pt; margin: 16px 0 6px; page-break-after: avoid; }
+h4 { font-size: 10pt; margin: 12px 0 4px; color: var(--ink-2); }
+p { margin: 0 0 8px; }
+ul, ol { margin: 0 0 9px; padding-left: 18px; }
+li { margin: 0 0 3px; }
+strong { color: var(--ink); }
+small { color: var(--muted); }
+
+.eyebrow {
+  font-size: 8pt;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--brand);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.page-break { page-break-before: always; }
+.avoid-break { page-break-inside: avoid; }
+
+/* ---------- cover ---------- */
+.cover {
+  min-height: 258mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(150deg, #07202b 0%, #0e3a44 55%, #12655a 100%);
+  color: #eaf3f6;
+  padding: 24mm 14mm 14mm;
+  page-break-after: always;
+}
+.cover h1 { color: #ffffff; font-size: 34pt; margin-bottom: 6px; }
+.cover .kicker {
+  font-size: 9pt;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #7fe0c8;
+  margin-bottom: 14px;
+}
+.cover .lede { font-size: 12.5pt; color: #cfe6ea; max-width: 130mm; line-height: 1.45; }
+.cover .meta {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 18mm;
+  font-size: 8.5pt;
+}
+.cover .meta div {
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+  padding-top: 7px;
+  color: #bcd7dd;
+}
+.cover .meta b { display: block; color: #ffffff; font-size: 13pt; margin-top: 2px; }
+.cover .foot { font-size: 8.5pt; color: #9dc3ca; }
+
+/* ---------- boxes ---------- */
+.box {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 13px;
+  margin: 8px 0 12px;
+  background: var(--card);
+  page-break-inside: avoid;
+}
+.box.real { border-left: 4px solid var(--brand); background: var(--brand-soft); }
+.box.authored { border-left: 4px solid #b8791a; background: var(--warn-soft); }
+.box.limit { border-left: 4px solid var(--bad); background: var(--bad-soft); }
+.box h4 { margin-top: 0; }
+.box p:last-child, .box ul:last-child { margin-bottom: 0; }
+
+/* ---------- tables ---------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8.6pt;
+  margin: 6px 0 12px;
+  page-break-inside: avoid;
+}
+th {
+  text-align: left;
+  background: var(--ink);
+  color: #eaf3f6;
+  font-weight: 600;
+  padding: 5px 7px;
+  font-size: 8pt;
+  letter-spacing: 0.03em;
+}
+td { padding: 4px 7px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tbody tr:nth-child(even) { background: #f8fbfc; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tfoot td { background: var(--brand-soft); font-weight: 700; color: var(--ink); border-top: 2px solid var(--brand); }
+
+/* ---------- flow ---------- */
+.flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0 14px; }
+.flow div {
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--brand);
+  border-radius: 8px;
+  padding: 7px 8px;
+  font-size: 8pt;
+  background: #fbfdfe;
+}
+.flow b { display: block; color: var(--ink); margin-bottom: 2px; font-size: 8.6pt; }
+
+/* ---------- feature blocks ---------- */
+.feature {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 14px;
+  margin: 0 0 12px;
+  page-break-inside: avoid;
+}
+.feature h3 { margin-top: 0; }
+.feature .tag {
+  display: inline-block;
+  font-size: 7.5pt;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--brand);
+  color: #fff;
+  border-radius: 999px;
+  padding: 2px 8px;
+  margin-left: 6px;
+  vertical-align: 2px;
+}
+.feature .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; }
+
+/* ---------- images ---------- */
+figure { margin: 8px 0 12px; text-align: center; page-break-inside: avoid; }
+figure img {
+  max-width: 100%;
+  max-height: 108mm;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+figure img.tall { max-height: 150mm; }
+figure img.wide { max-height: 78mm; }
+figcaption { font-size: 8pt; color: var(--muted); margin-top: 4px; }
+
+.two-up { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+.two-up figure img { max-height: 95mm; }
+
+.gallery figure img { max-height: 96mm; width: auto; }
+.gallery figure img.shot { width: 62mm; max-height: none; }
+.gallery > p { margin-bottom: 12px; }
+.gallery > figure:first-of-type { margin-top: 14px; }
+
+.kv { display: grid; grid-template-columns: 42mm 1fr; gap: 2px 10px; font-size: 9pt; margin: 6px 0 10px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; color: var(--ink); }
+
+code, .mono {
+  font-family: "Cascadia Mono", "Consolas", monospace;
+  font-size: 8.6pt;
+  background: #eef4f7;
+  border-radius: 4px;
+  padding: 0 3px;
+  color: var(--ink-2);
+}
+pre {
+  background: #0b1f2a;
+  color: #d6ecf0;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 8.4pt;
+  overflow-x: auto;
+  margin: 6px 0 12px;
+}
+pre code { background: none; color: inherit; padding: 0; }
+
+.toc { font-size: 9.5pt; columns: 2; column-gap: 12mm; }
+.toc a { color: var(--ink-2); text-decoration: none; }
+.toc ol { padding-left: 16px; }

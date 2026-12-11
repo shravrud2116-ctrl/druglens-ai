@@ -36,6 +36,9 @@ No secrets are needed for the guest site. Do not paste a `secrets.toml`.
 
 ## 3. Update the live site
 
+The display choice uses a small local component in `static/persist_component/`;
+keep that folder with the code. No secret and no new package are needed.
+
 Push to `main`. Community Cloud rebuilds the app by itself in about a minute
 for code and data changes; a change to `requirements.txt` rebuilds the
 environment and takes longer.

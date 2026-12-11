@@ -23,6 +23,8 @@ TERMS: dict[str, str] = {
     "endpoints": "The lab tests in Tox21, for example receptor switches or cell stress signals.",
     "activity": "The strength of the effect a chemical has in a lab test. Active means the test reacted.",
     "hit": "A chemical that made a lab test react. It is a lab signal, not proof of harm.",
+    # --- the app itself ---
+    "Large screen mode": "Bigger text and a simpler layout. It is on at the start; switch it off if you like the smaller view.",
     # --- model scores ---
     "ROC-AUC": "A score from 0.5 to 1. It says how well the model sorts active from inactive molecules. 0.5 is a coin toss; 1 is perfect.",
     "F1": "A score from 0 to 1 that balances two things: finding the active molecules, and not marking inactive ones as active.",

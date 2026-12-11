@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>DrugLens AI — Easy Guide</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm 16mm 14mm; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: 'Segoe UI', system-ui, sans-serif; color:#12262F; font-size:10.4pt; line-height:1.5; }
+  h1 { font-size:26pt; line-height:1.12; margin:0 0 10px; color:#0B1F2A; }
+  h2 { font-size:15.5pt; margin:0 0 8px; color:#0B5B62; page-break-after:avoid; }
+  h3 { font-size:11.5pt; margin:14px 0 5px; color:#0B1F2A; page-break-after:avoid; }
+  p { margin:0 0 8px; }
+  .small { font-size:8.6pt; color:#45606B; }
+  .muted { color:#45606B; }
+  .cover { height:250mm; display:flex; flex-direction:column; justify-content:space-between; page-break-after:always; }
+  .cover .brand { font-size:11pt; letter-spacing:.18em; text-transform:uppercase; color:#0E7C86; font-weight:700; }
+  .cover .rule { height:6px; width:110px; background:#2EC4B6; border-radius:3px; margin:16px 0 22px; }
+  .cover .lead { font-size:12pt; color:#33525E; max-width:120mm; }
+  .cover .team { border-top:1px solid #D6E4E9; padding-top:10px; font-size:10pt; }
+  .cover .note { margin-top:6px; font-size:9pt; color:#45606B; }
+  section { page-break-before:always; }
+  section.first { page-break-before:avoid; }
+  table { width:100%; border-collapse:collapse; margin:8px 0 12px; font-size:9pt; }
+  th { text-align:left; background:#E9F2F6; color:#0B1F2A; padding:6px 7px; border-bottom:1px solid #C9DDE4; }
+  td { padding:5px 7px; border-bottom:1px solid #E3EDF1; vertical-align:top; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .kpis { display:flex; gap:8px; margin:10px 0 14px; flex-wrap:wrap; }
+  .kpi { flex:1 1 40mm; border:1px solid #D6E4E9; border-radius:8px; padding:8px 10px; background:#F6FAFB; }
+  .kpi b { display:block; font-size:17pt; color:#0B5B62; }
+  .kpi span { font-size:8.6pt; color:#45606B; }
+  .flow { display:flex; gap:6px; margin:10px 0; }
+  .step { flex:1; border:1px solid #D6E4E9; border-radius:8px; padding:8px; background:#F6FAFB; font-size:8.8pt; }
+  .step b { display:block; color:#0E7C86; font-size:9pt; margin-bottom:3px; }
+  .callout { border-left:4px solid #2EC4B6; background:#F2FAF9; padding:8px 12px; margin:10px 0; }
+  .warn { border-left-color:#E4572E; background:#FDF3F0; }
+  .bar { width:100%; height:9px; background:#E3EDF1; border-radius:5px; overflow:hidden; }
+  .bar span { display:block; height:100%; background:#0E7C86; }
+  .toc li { margin:2px 0; }
+  .two { display:flex; gap:14px; }
+  .two > div { flex:1; }
+  svg text { font-family:'Segoe UI', sans-serif; }
+  .glossary td:first-child { width:24mm; }
+  .glossary td:nth-child(3) { width:38mm; }
+  .glossary td:nth-child(4) { width:28mm; }
+</style></head><body>
+
+<div class="cover">
+  <div>
+    <div class="brand">DrugLens AI · Easy guide</div>
+    <div class="rule"></div>
+    <h1>A plain guide to DrugLens AI</h1>
+    <p class="lead">For a first-year student with no chemistry background. Short sentences,
+    everyday comparisons, and every number taken from the project's real result files.</p>
+  </div>
+  <div>
+    <div class="kpis">
+      <div class="kpi"><b>7,820</b><span>molecules in the Tox21 data</span></div>
+      <div class="kpi"><b>12</b><span>lab tests modelled</span></div>
+      <div class="kpi"><b>0.794</b><span>mean test ROC-AUC (0.5 = coin toss)</span></div>
+    </div>
+    <div class="team"><b>Built by Team TriLens: Rudra Kanase, Shravani Landge and Kirtika Bhagat</b>
+      <div class="note">For educational and research screening only. Not medical advice.
+      Tox21 measures cell assays, not human safety.</div>
+    </div>
+  </div>
+</div>
+
+<section class="first">
+<h2>Contents</h2>
+<ol class="toc">
+  <li>The project in plain words</li>
+  <li>The journey of one molecule</li>
+  <li>Which models were trained, and which one the app uses</li>
+  <li>The numbers the model sees</li>
+  <li>How every page works</li>
+  <li>Glossary A to Z</li>
+  <li>The results explained</li>
+  <li>Honest limits</li>
+  <li>Questions a judge may ask</li>
+</ol>
+<div class="callout"><b>How to read this guide.</b> A hard word is explained the first time it appears.
+The glossary at the end repeats every term, with a real-life comparison and where it appears in the app.
+All AUC values are test ROC-AUC from <code>assets/results/metrics.csv</code>; all dataset counts are from
+<code>assets/results/dataset_stats.json</code>.</div>
+</section>
+
+<section>
+<h2>1. The project in plain words</h2>
+<h3>The problem</h3>
+<p>Testing a chemical in a lab is slow and costs money. A computer model can look at a structure
+and say which lab tests it may trigger. That helps a team decide what to test first.</p>
+<h3>What the app does</h3>
+<p>DrugLens AI reads a molecule from a name or a line of text. It draws the structure, calculates
+its properties, and asks 12 trained models whether the molecule looks active in each Tox21 lab test.
+It also shows how sure the model is, which parts of the structure mattered, and whether the molecule
+is close to anything the model learned from.</p>
+<h3>Who made it</h3>
+<p>Built by Team TriLens: Rudra Kanase, Shravani Landge and Kirtika Bhagat. The project was built for the Science Beyond Boundaries competition,
+on the theme "AI in drug discovery".</p>
+<div class="callout warn"><b>What it is not.</b> It does not tell you whether a molecule is safe in a person.
+A Tox21 test measures one cell signal in a dish. It is not a whole-body safety test, a dose, or medical advice.</div>
+</section>
+
+<section>
+<h2>2. The journey of one molecule</h2>
+<div class="flow">
+  <div class="step"><b>1 · Input</b>A name (looked up on PubChem) or a SMILES text.</div>
+  <div class="step"><b>2 · Structure</b>RDKit reads the structure and draws it in 2D and 3D.</div>
+  <div class="step"><b>3 · Numbers</b>The structure becomes 2,222 numbers.</div>
+  <div class="step"><b>4 · Models</b>12 Random Forests each return a probability.</div>
+</div>
+<p><b>Step 1: you give a molecule.</b> Type "aspirin" and the app asks PubChem for the structure.
+Or paste a SMILES string, which is a text recipe of the atoms and bonds.</p>
+<p><b>Step 2: RDKit checks it.</b> RDKit is a free chemistry toolkit. If the text cannot be read,
+the app says so instead of guessing. It then computes the formula, weight, LogP, TPSA and the Rule of 5 checks.</p>
+<p><b>Step 3: the structure becomes numbers.</b> 2,215 fingerprint yes/no facts and 7 descriptors
+make 2,222 inputs. The model never sees the picture; it sees this list.</p>
+<p><b>Step 4: 12 models answer.</b> Each model was trained on one assay. It returns a probability from 0 to 1.
+The app turns that into a risk band and shows the nearest training molecule, so you can judge whether the
+answer is inside the model's experience. The Home page and the examples menu use the 7 reference molecules
+fetched from PubChem.</p>
+</section>
+
+<section>
+<h2>3. Which models were trained, and which one is used</h2>
+<p>Five model families were compared on the same split, the same inputs and the same 12 assays.
+The app deploys <b>Random Forest</b>, because it had the best mean test ROC-AUC and its errors were easiest to explain.</p>
+<table>
+<tr><th>Model</th><th class="num">Mean test ROC-AUC</th><th>Role</th><th>In one analogy</th></tr>
+<tr><td>Random Forest</td><td class='num'>0.794</td><td><b>Used for predictions</b></td><td>a jury of 300 trees</td></tr><tr><td>Extra Trees</td><td class='num'>0.788</td><td>comparison only</td><td>a jury that guesses more freely</td></tr><tr><td>XGBoost</td><td class='num'>0.777</td><td>comparison only</td><td>trees that fix earlier mistakes</td></tr><tr><td>LightGBM</td><td class='num'>0.772</td><td>comparison only</td><td>a faster version of the same idea</td></tr><tr><td>Logistic Regression</td><td class='num'>0.652</td><td>comparison only</td><td>one straight line through the data</td></tr>
+</table>
+<p class="small">Source: assets/results/model_comparison.csv. All five are compared; only the Random Forest models are shipped in the app.</p>
+<h3>The training data</h3>
+<p>Tox21 is a joint US programme (NIH, EPA, FDA) that tested chemicals in 12 cell-based lab tests.
+The cleaned table holds <b>7,820</b> molecules. The split is by <b>scaffold</b>:
+molecules that share a core ring shape stay together, so the test set contains shapes the model never saw.
+Sizes: <b>6,256</b> train, <b>782</b> validation,
+<b>782</b> test.</p>
+<h3>Training settings, time and seeds</h3>
+<p>Each of the 12 models is a Random Forest with <b>300 trees</b>. The final training run took
+<b>697.4 s</b>. The headline seed is <b>42</b>; the same pipeline was re-run with seeds
+<b>42, 7, 2024, 13, 99</b>, giving a mean test ROC-AUC of <b>0.796 ± 0.002</b>.
+The app reports <b>0.794</b> for the deployed seed-42 models.</p>
+</section>
+
+<section>
+<h2>4. The numbers the model sees</h2>
+<table>
+<tr><th>Input group</th><th>What it is</th><th class="num">Count</th></tr>
+<tr><td>Morgan fingerprint</td><td>Yes/no facts about small atom neighbourhoods</td><td class="num">2,048</td></tr>
+<tr><td>MACCS keys</td><td>A standard set of 167 structure questions</td><td class="num">167</td></tr>
+<tr><td>Descriptors</td><td>Whole-molecule numbers such as weight, LogP and TPSA</td><td class="num">7</td></tr>
+<tr><td><b>Total</b></td><td>One row of 2,222 numbers per molecule</td><td class="num"><b>2,222</b></td></tr>
+</table>
+<p>A fingerprint is a checklist, not a picture. "Is there a ring here? Is there an oxygen there?"
+A descriptor is one measured number for the whole molecule. The model learns which checklist answers and
+which numbers go with an active result.</p>
+</section>
+
+<section>
+<h2>5. How every page works</h2>
+<h3>Home</h3>
+<p>Shows real counts: molecules, assays, the best assay and the mean test ROC-AUC.
+The moving background is decoration only; it uses real reference structures and shows no result numbers.
+Buttons open the analyzer, the prediction page and batch screening.</p>
+<h3>Molecule Analyzer</h3>
+<p>Search by name (PubChem), paste a SMILES, or pick one of the reference molecules. You get a 2D drawing,
+an interactive 3D model you can rotate, pause and zoom, the formula, weight, LogP, TPSA, hydrogen donors and
+acceptors, rotatable bonds, rings, QED, PAINS alerts and the Rule of 5 and Veber checks.</p>
+<h3>AI Toxicity Prediction</h3>
+<p>Twelve bars show the probability for each assay. Each bar has a risk band: low under 30%, medium 30–70%,
+high 70% and above. If the molecule is far from the training chemistry, the labels grey out and say
+"Unreliable here". The page also shows the nearest training molecule, the threshold slider (default 0.5,
+plus the cut-off chosen on validation), precision, recall, F1, the confusion matrix, calibration and SHAP values.</p>
+<h3>Compare Molecules</h3>
+<p>Put two to four molecules side by side. Structures, properties and predictions use the same code as the
+analyzer. Duplicates are ignored and an unreadable row is reported, not hidden.</p>
+<h3>Batch Screening</h3>
+<p>Upload a CSV with a SMILES column (up to 200 rows) or paste a list. Every row gets the same chemistry and
+the same 12 predictions. Bad rows are listed with a reason, and the table can be sorted and downloaded.</p>
+<h3>Model Performance</h3>
+<p>Real metrics per model, assay and split. Tabs cover metrics, thresholds, calibration, seeds and splits, and
+the experiment log. Always-inactive accuracy is shown next to accuracy, so a lazy model cannot look good.</p>
+<h3>What This Model Knows</h3>
+<p>Shows the measured coverage of real PubChem chemistry: 37.0% familiar,
+27.0% somewhat unfamiliar and 36.0% outside experience.
+It explains why a confident score on an unknown scaffold means little.</p>
+<h3>Lab Tools</h3>
+<p>Three bench calculators: dilution, molarity and mass/volume. They show the formula and the units, so the
+number can be checked by hand.</p>
+<h3>Large screen mode</h3>
+<p>A display switch in the sidebar. It is on at the start and makes text and cards bigger for a projector.
+Switch it off for the smaller view; the choice stays in this browser tab.</p>
+</section>
+
+<section>
+<h2>6. Glossary A to Z</h2>
+<p class="small">Meaning, a real-life comparison, and where you meet the word in the app.</p>
+<table class="glossary">
+<tr><th>Term</th><th>Plain meaning</th><th>Comparison</th><th>Where</th></tr>
+<tr><td><b>Molecule</b></td><td>A group of atoms joined together. Water is a molecule of two hydrogen atoms and one oxygen atom.</td><td class='small'>water</td><td class='small'>Home, analyzer</td></tr><tr><td><b>Atom</b></td><td>The smallest building block of matter. Carbon, oxygen and nitrogen are atoms.</td><td class='small'>letters</td><td class='small'>Analyzer</td></tr><tr><td><b>Bond</b></td><td>The link that holds two atoms together inside a molecule.</td><td class='small'>glue</td><td class='small'>Analyzer</td></tr><tr><td><b>SMILES</b></td><td>A line of text that writes a molecule's structure, like a recipe of atoms and bonds.</td><td class='small'>a recipe</td><td class='small'>Analyzer</td></tr><tr><td><b>Assay</b></td><td>A lab test that measures what a chemical does to a cell or a protein.</td><td class='small'>a school exam for a chemical</td><td class='small'>Prediction</td></tr><tr><td><b>Tox21</b></td><td>A US government programme that ran 12 lab tests on thousands of chemicals. Its public results trained this app.</td><td class='small'>a large shared notebook of test results</td><td class='small'>Home, every page</td></tr><tr><td><b>Active / inactive</b></td><td>Active means the lab test reacted to the chemical. Inactive means it did not.</td><td class='small'>a light switch on or off</td><td class='small'>Prediction</td></tr><tr><td><b>Toxicity</b></td><td>The ability of a chemical to harm a living thing. Tox21 tests do not measure this directly.</td><td class='small'>a smoke alarm, not a fire</td><td class='small'>Prediction</td></tr><tr><td><b>QSAR</b></td><td>A way to link a molecule's structure to measured activity with a model.</td><td class='small'>guessing a cake's taste from its recipe</td><td class='small'>Methodology</td></tr><tr><td><b>Fingerprint</b></td><td>A long list of yes/no facts about a molecule's structure. The models read this list, not the picture.</td><td class='small'>a checklist</td><td class='small'>Prediction</td></tr><tr><td><b>MACCS keys</b></td><td>A fixed set of 167 yes/no structure questions, used as part of the input.</td><td class='small'>a standard questionnaire</td><td class='small'>Prediction</td></tr><tr><td><b>Descriptor</b></td><td>A single number computed from a structure, such as its weight or greasiness.</td><td class='small'>a measurement like height</td><td class='small'>Analyzer</td></tr><tr><td><b>Molecular weight</b></td><td>The total mass of all atoms in a molecule, in daltons (Da).</td><td class='small'>the weight on a kitchen scale</td><td class='small'>Analyzer</td></tr><tr><td><b>LogP</b></td><td>How much a molecule prefers oil over water. High means greasy.</td><td class='small'>whether a drop mixes with oil or water</td><td class='small'>Analyzer</td></tr><tr><td><b>TPSA</b></td><td>The polar surface area: how much of the molecule likes water. A simple guide to absorption.</td><td class='small'>the wet part of a sponge</td><td class='small'>Analyzer</td></tr><tr><td><b>Rule of 5</b></td><td>Four simple cut-offs (size, grease, two bond counts) that many oral drugs pass.</td><td class='small'>a dress code, not a law</td><td class='small'>Analyzer</td></tr><tr><td><b>Veber</b></td><td>Two simple rules on flexibility and polarity that many oral drugs pass.</td><td class='small'>a second dress code</td><td class='small'>Analyzer</td></tr><tr><td><b>QED</b></td><td>A drug-likeness score from 0 to 1, built from eight simple properties.</td><td class='small'>a star rating</td><td class='small'>Analyzer</td></tr><tr><td><b>PAINS</b></td><td>Structure patterns that often cause false signals in lab tests.</td><td class='small'>a known prank pattern</td><td class='small'>Analyzer</td></tr><tr><td><b>Scaffold</b></td><td>The core ring shape of a molecule, without its outer branches.</td><td class='small'>the frame of a house</td><td class='small'>Model Performance</td></tr><tr><td><b>Scaffold split</b></td><td>A test where molecules with a new core shape are kept out of training, so the model meets new chemistry.</td><td class='small'>an exam with unseen questions</td><td class='small'>Model Performance</td></tr><tr><td><b>Training set</b></td><td>The molecules the model learned from.</td><td class='small'>the practice book</td><td class='small'>Model Performance</td></tr><tr><td><b>Validation set</b></td><td>Molecules used to choose settings and the threshold, not to report the final score.</td><td class='small'>a mock exam</td><td class='small'>Model Performance</td></tr><tr><td><b>Test set</b></td><td>Molecules kept out of training and used once to measure the model.</td><td class='small'>the final exam</td><td class='small'>Model Performance</td></tr><tr><td><b>Overfitting</b></td><td>When a model memorises the training molecules and fails on new ones.</td><td class='small'>memorising past papers</td><td class='small'>Model Performance</td></tr><tr><td><b>Data leakage</b></td><td>When information from the test set sneaks into training, making scores look too good.</td><td class='small'>seeing the exam answers early</td><td class='small'>Model Performance</td></tr><tr><td><b>Random Forest</b></td><td>A model made of many decision trees. Each tree votes and the average is the answer.</td><td class='small'>a jury of trees</td><td class='small'>Home, Prediction</td></tr><tr><td><b>Decision tree</b></td><td>A chain of yes/no questions that leads to an answer.</td><td class='small'>a flowchart</td><td class='small'>Model Performance</td></tr><tr><td><b>Class imbalance</b></td><td>When one answer is much more common than the other. Here, most molecules are inactive.</td><td class='small'>many more apples than oranges</td><td class='small'>Model Performance</td></tr><tr><td><b>ROC-AUC</b></td><td>A score from 0.5 to 1 that says how well the model ranks active above inactive molecules. 0.5 is a coin toss.</td><td class='small'>how often the better runner finishes first</td><td class='small'>Home, Model Performance</td></tr><tr><td><b>Accuracy</b></td><td>The share of molecules labelled correctly. A lazy model can score high, so read ROC-AUC too.</td><td class='small'>marks that count easy questions</td><td class='small'>Model Performance</td></tr><tr><td><b>Precision</b></td><td>Of the molecules the model calls active, the share that really are active.</td><td class='small'>how many alarms are real fires</td><td class='small'>Prediction</td></tr><tr><td><b>Recall</b></td><td>Of the real actives, the share the model finds.</td><td class='small'>how many fires the alarm catches</td><td class='small'>Prediction</td></tr><tr><td><b>F1</b></td><td>A score from 0 to 1 that balances precision and recall.</td><td class='small'>a balance of two marks</td><td class='small'>Prediction</td></tr><tr><td><b>Confusion matrix</b></td><td>A small table of right and wrong answers: true positive, false positive, true negative, false negative.</td><td class='small'>a score sheet</td><td class='small'>Prediction</td></tr><tr><td><b>Threshold</b></td><td>The probability line that turns a score into active or inactive. The default is 0.5.</td><td class='small'>the pass mark</td><td class='small'>Prediction</td></tr><tr><td><b>Calibration</b></td><td>A check that a stated chance matches real life. Of the molecules called 70% likely, about 70 in 100 should be active.</td><td class='small'>a weather forecast that is right</td><td class='small'>Prediction</td></tr><tr><td><b>Brier score</b></td><td>A number that measures how close predicted chances are to what happened. Lower is better.</td><td class='small'>an error score</td><td class='small'>Model Performance</td></tr><tr><td><b>SHAP</b></td><td>A method that shows how much each input pushed one prediction up or down.</td><td class='small'>splitting a bill by what each person ordered</td><td class='small'>Prediction</td></tr><tr><td><b>Feature importance</b></td><td>How much the model uses each input overall.</td><td class='small'>which ingredients a cook uses most</td><td class='small'>Prediction</td></tr><tr><td><b>Tanimoto similarity</b></td><td>A number from 0 to 1 that says how alike two structures are.</td><td class='small'>how similar two recipes are</td><td class='small'>Prediction</td></tr><tr><td><b>Applicability domain</b></td><td>The chemistry a model has seen. Outside it, a confident score means little.</td><td class='small'>the area on your map</td><td class='small'>What This Model Knows</td></tr><tr><td><b>Seed</b></td><td>A fixed number that makes a random choice repeatable.</td><td class='small'>the same dice roll every time</td><td class='small'>Model Performance</td></tr><tr><td><b>Cross-validation</b></td><td>Training and testing on several different folds of the same data to check stability.</td><td class='small'>trying several practice exams</td><td class='small'>Model Performance</td></tr><tr><td><b>PubChem</b></td><td>A free NIH database of chemical structures.</td><td class='small'>a public library of molecules</td><td class='small'>Analyzer</td></tr><tr><td><b>RDKit</b></td><td>An open-source chemistry toolkit that reads structures and computes properties.</td><td class='small'>a calculator for molecules</td><td class='small'>Analyzer</td></tr><tr><td><b>PWA</b></td><td>A website that can be installed with an icon. It still needs a network connection to run.</td><td class='small'>a shortcut, not a native app</td><td class='small'>Sidebar note</td></tr><tr><td><b>Tox21 assay names</b></td><td>NR-AR and similar codes are the names of the 12 lab tests. The app explains each one on screen.</td><td class='small'>subject names</td><td class='small'>Prediction</td></tr>
+</table>
+</section>
+
+<section>
+<h2>7. The results explained</h2>
+<div class="kpis">
+  <div class="kpi"><b>0.794</b><span>mean test ROC-AUC</span></div>
+  <div class="kpi"><b>SR-MMP 0.911</b><span>best assay</span></div>
+  <div class="kpi"><b>NR-ER 0.622</b><span>weakest assay</span></div>
+  <div class="kpi"><b>14.9%</b><span>mean recall at 0.5</span></div>
+</div>
+<table>
+<tr><th>Assay</th><th class="num">Test ROC-AUC</th><th class="num">Recall</th><th class="num">Accuracy</th><th class="num">Test actives</th><th>AUC bar</th></tr>
+<tr><td><b>NR-AR</b><br><span class='small'>Androgen receptor</span></td><td class='num'>0.653</td><td class='num'>0.000</td><td class='num'>0.970</td><td class='num'>22</td><td><div class='bar'><span style='width:31%'></span></div></td></tr><tr><td><b>NR-AR-LBD</b><br><span class='small'>Androgen receptor, ligand-binding domain</span></td><td class='num'>0.673</td><td class='num'>0.214</td><td class='num'>0.983</td><td class='num'>14</td><td><div class='bar'><span style='width:35%'></span></div></td></tr><tr><td><b>NR-AhR</b><br><span class='small'>Aryl hydrocarbon receptor</span></td><td class='num'>0.904</td><td class='num'>0.278</td><td class='num'>0.940</td><td class='num'>54</td><td><div class='bar'><span style='width:81%'></span></div></td></tr><tr><td><b>NR-Aromatase</b><br><span class='small'>Aromatase</span></td><td class='num'>0.861</td><td class='num'>0.080</td><td class='num'>0.962</td><td class='num'>25</td><td><div class='bar'><span style='width:72%'></span></div></td></tr><tr><td><b>NR-ER</b><br><span class='small'>Oestrogen receptor</span></td><td class='num'>0.622</td><td class='num'>0.016</td><td class='num'>0.902</td><td class='num'>61</td><td><div class='bar'><span style='width:24%'></span></div></td></tr><tr><td><b>NR-ER-LBD</b><br><span class='small'>Oestrogen receptor, ligand-binding domain</span></td><td class='num'>0.734</td><td class='num'>0.034</td><td class='num'>0.961</td><td class='num'>29</td><td><div class='bar'><span style='width:47%'></span></div></td></tr><tr><td><b>NR-PPAR-gamma</b><br><span class='small'>PPAR-gamma</span></td><td class='num'>0.801</td><td class='num'>0.238</td><td class='num'>0.973</td><td class='num'>21</td><td><div class='bar'><span style='width:60%'></span></div></td></tr><tr><td><b>SR-ARE</b><br><span class='small'>Antioxidant response element</span></td><td class='num'>0.800</td><td class='num'>0.247</td><td class='num'>0.877</td><td class='num'>85</td><td><div class='bar'><span style='width:60%'></span></div></td></tr><tr><td><b>SR-ATAD5</b><br><span class='small'>ATAD5</span></td><td class='num'>0.880</td><td class='num'>0.048</td><td class='num'>0.972</td><td class='num'>21</td><td><div class='bar'><span style='width:76%'></span></div></td></tr><tr><td><b>SR-HSE</b><br><span class='small'>Heat shock response</span></td><td class='num'>0.821</td><td class='num'>0.175</td><td class='num'>0.945</td><td class='num'>40</td><td><div class='bar'><span style='width:64%'></span></div></td></tr><tr><td><b>SR-MMP</b><br><span class='small'>Mitochondrial membrane potential</span></td><td class='num'>0.911</td><td class='num'>0.368</td><td class='num'>0.925</td><td class='num'>57</td><td><div class='bar'><span style='width:82%'></span></div></td></tr><tr><td><b>SR-p53</b><br><span class='small'>p53 tumour suppressor</span></td><td class='num'>0.874</td><td class='num'>0.086</td><td class='num'>0.949</td><td class='num'>35</td><td><div class='bar'><span style='width:75%'></span></div></td></tr>
+</table>
+<p class="small">Bar length shows ROC-AUC above 0.5. Source: assets/results/metrics.csv, deployed Random Forest, test split.</p>
+<h3>Which assay is best, and which is weakest?</h3>
+<p><b>Best assay: SR-MMP (0.911).</b> It ranks molecules best.
+<b>NR-ER</b> is the hardest (0.622). A score of 0.5 is a coin toss,
+so even the weakest assay is better than guessing, but not by much.</p>
+<h3>Why is recall low?</h3>
+<p>Most molecules in Tox21 are inactive. At the 0.5 cut-off the models are careful, so they miss many real actives:
+mean recall is <b>0.149</b> (14.9%), and pooled recall over all test actives is
+<b>0.172</b> (17.2%).
+ROC-AUC is still 0.794, which says the ranking is much better than the cut-off suggests.
+The threshold slider shows what a lower or higher cut-off does.</p>
+<h3>Why accuracy misleads</h3>
+<p>Always saying "inactive" already scores <b>93.9%</b> accuracy on this test set, close to the model's
+<b>94.6%</b>. Accuracy hides missed actives, so this guide and the app lead with ROC-AUC and recall.</p>
+<h3>What ROC-AUC means, with a picture</h3>
+<div class="two">
+  <div>
+    <svg width="100%" viewBox="0 0 260 170" role="img" aria-label="ROC curve above the diagonal">
+      <rect x="30" y="10" width="200" height="130" fill="#F6FAFB" stroke="#C9DDE4"/>
+      <line x1="30" y1="140" x2="230" y2="10" stroke="#9FB6C1" stroke-dasharray="4 4"/>
+      <path d="M30 140 C 70 60, 120 30, 230 10" fill="none" stroke="#0E7C86" stroke-width="3"/>
+      <text x="130" y="162" font-size="9" fill="#45606B" text-anchor="middle">false positive rate</text>
+      <text x="8" y="80" font-size="9" fill="#45606B" transform="rotate(-90 8 80)" text-anchor="middle">true positive rate</text>
+    </svg>
+  </div>
+  <div>
+    <p>Pick one active and one inactive molecule. ROC-AUC is the chance the model gives the active one a higher score.
+    0.5 means a coin toss; 1.0 means every active is ranked above every inactive.</p>
+    <p>The dashed line is a coin toss. The solid curve is the model. The more the curve bends toward the top-left
+    corner, the better the ranking.</p>
+  </div>
+</div>
+</section>
+
+<section>
+<h2>8. Honest limits</h2>
+<ul>
+  <li><b>Cell data is not human safety.</b> Tox21 measures lab signals, not dose, organs or side effects.</li>
+  <li><b>Unknown chemistry.</b> 36.0% of a real PubChem sample was outside the model's
+  experience. A confident score there is not evidence.</li>
+  <li><b>One split decides the headline.</b> The seed spread is about ±0.002 AUC, so quote it.</li>
+  <li><b>Recall is low at 0.5.</b> The models rank well but miss many actives at that cut-off.</li>
+  <li><b>Not tested:</b> a physical phone, a completed sign-in, a real database save, and the memory use of the
+  public host. The site is guest-only, so sign-in and saving are not part of this copy.</li>
+  <li><b>SHAP explains the model, not biology.</b> A large contribution is not proof of cause.</li>
+</ul>
+</section>
+
+<section>
+<h2>9. Questions a judge may ask</h2>
+<h3>Why not use accuracy?</h3>
+<p>Because always saying "inactive" already scores 93.9%. Accuracy hides the actives the model misses.
+ROC-AUC and recall tell the honest story.</p>
+<h3>Is it safe for people?</h3>
+<p>No claim is made about people. The model predicts lab-assay activity only. Safety needs animal and human studies,
+dose and metabolism, which this project does not do.</p>
+<h3>What is new here?</h3>
+<p>A working guest web app with 12 real models, a scaffold split, calibration, a threshold slider, a familiarity
+warning, exact SHAP explanations and a measured coverage page. Every number is loaded from saved result files.</p>
+<h3>Why Random Forest?</h3>
+<p>It had the best mean test ROC-AUC (0.794) of the five families, and a forest of decision trees is
+easy to explain to a non-specialist.</p>
+<h3>What happens to my data?</h3>
+<p>Names you search go to PubChem. The app stores none of your molecules or results. Small inputs stay in this
+browser tab and disappear when you close it. The host keeps ordinary technical server logs.</p>
+<h3>Can I trust a single score?</h3>
+<p>Read it with the familiarity line and the threshold. If the nearest training molecule is far away, treat the
+score as arithmetic, not evidence.</p>
+</section>
+
+</body></html>

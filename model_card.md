@@ -148,7 +148,7 @@ Pooled recall over all test actives: 0.172.
 | SR-MMP | 0.912 | 0.002 |
 | SR-p53 | 0.869 | 0.004 |
 
-Overall mean across seeds: 0.796.
+5-seed comparison run, mean across seeds: 0.796 (the deployed seed-42 models report 0.794).
 
 ### Random split versus scaffold split
 

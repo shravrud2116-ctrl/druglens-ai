@@ -32,7 +32,8 @@ import py3Dmol
 import streamlit as st
 import streamlit.components.v1 as components
 
-from utils import chemistry, glossary, labtools, plots, predict, pubchem, persist, saving, store, ui
+from utils import (branding, chemistry, glossary, hero, labtools, molecule_shapes, plots,
+                   predict, pubchem, persist, saving, store, ui)
 from utils.endpoints import ENDPOINT_INFO, ENDPOINTS
 
 # ---------------------------------------------------------------------------
@@ -874,13 +875,14 @@ def page_home(theme: str) -> None:
 
     summary = summary_data()
     dataset = dataset_stats()
-    ui.hero(
+    hero.hero(
         st,
         {
             "molecules": int(summary["molecules_total"]),
             "endpoints": int(summary["endpoints_trained"]),
             "auc": f'{summary["mean_test_roc_auc_random_forest"]:.3f}',
             "best": f'{summary["best_endpoint"]} ({summary["best_endpoint_roc_auc"]:.2f})',
+            "shapes": molecule_shapes.shapes(),
         },
         theme,
     )
@@ -3292,6 +3294,7 @@ def page_methodology(theme: str) -> None:
             "<p class='dl-muted'>DrugLens AI was built for the Science Beyond Boundaries competition, "
             "on the theme “AI in drug discovery”. It is a first-year AI &amp; ML student project, and "
             "the code is written to be read: every module says what it does in plain language.</p>"
+            f"<p class='dl-muted'><b>{branding.team_line()}</b></p>"
             "<p class='dl-muted'>Built with Python, Streamlit, RDKit, scikit-learn, Plotly and PubChem. "
             "No account is needed, and the app keeps no work on a server.</p>",
             classes="",
@@ -3321,23 +3324,28 @@ def main() -> None:
     if "dark_mode" not in st.session_state:
         st.session_state["dark_mode"] = str(requested_theme).lower() == "dark"
     if "presentation" not in st.session_state:
-        st.session_state["presentation"] = str(query.get("present", "0")) == "1"
+        # Large screen mode is ON for every new visitor. A visitor who turns it
+        # off keeps it off in this tab, because the choice is saved below.
+        st.session_state["presentation"] = str(query.get("present", "1")) != "0"
     if "goto" in st.session_state:
         st.session_state["nav"] = st.session_state.pop("goto")
 
     # ---- browser refresh persistence (sessionStorage in this tab only) ----
     if "_restored" not in st.session_state:
-        st.session_state["_restored"] = False
         restored = persist.load_persisted_state()
-        # Page comes first: the user's chosen page should win over any stale saved page.
-        saved_page = restored.get("page")
-        if saved_page and saved_page in PAGE_NAMES:
-            st.session_state["nav"] = saved_page
-        if restored.get("dark_mode") in ("0", "1"):
-            st.session_state["dark_mode"] = restored["dark_mode"] == "1"
-        if restored.get("presentation") in ("0", "1"):
-            st.session_state["presentation"] = restored["presentation"] == "1"
-        st.session_state["_restored"] = True
+        # The browser bridge answers asynchronously. The first run may see an
+        # empty answer; keep trying until a saved state arrives, then apply it
+        # once and stop.
+        if restored:
+            # An explicit link (?page=..., ?theme=...) always wins over tab memory.
+            saved_page = restored.get("page")
+            if not requested_page and saved_page and saved_page in PAGE_NAMES:
+                st.session_state["nav"] = saved_page
+            if not requested_theme and restored.get("dark_mode") in ("0", "1"):
+                st.session_state["dark_mode"] = restored["dark_mode"] == "1"
+            if "present" not in query and restored.get("presentation") in ("0", "1"):
+                st.session_state["presentation"] = restored["presentation"] == "1"
+            st.session_state["_restored"] = True
         st.session_state["_persist_state"] = restored
     else:
         restored = dict(st.session_state.get("_persist_state", {}))
@@ -3356,11 +3364,13 @@ def main() -> None:
         ui.html(st, '<div class="dl-side-label">Display</div>')
         st.toggle("Dark theme", key="dark_mode", on_change=sync_theme)
         st.toggle(
-            "Presentation mode",
+            "Large screen mode",
             key="presentation",
-            help="Larger text and a simpler layout for a projector or phone.",
+            help="Bigger text and a simpler layout, good for projectors and showing the app to others.",
         )
         ui.html(st, '<div class="dl-side-label">Status</div>')
+        ui.html(st, f'<div class="dl-side-note">{saving.GUEST_PRIVACY}</div>')
+        ui.html(st, f'<p class="dl-muted">{saving.GUEST_STORE_PRIVACY}</p>')
         if models_ready():
             summary = summary_data()
             ui.html(
@@ -3393,6 +3403,9 @@ def main() -> None:
 
     theme = "dark" if st.session_state.get("dark_mode") else "light"
     presentation = bool(st.session_state.get("presentation"))
+    # Remember the switch in this tab only (sessionStorage), never on a server.
+    persist.save_persisted_state({"page": page, "dark_mode": "1" if theme == "dark" else "0",
+                                 "presentation": "1" if presentation else "0"})
     ui.inject(st, theme, presentation)
     page_transition(page)
     close_sidebar_once()

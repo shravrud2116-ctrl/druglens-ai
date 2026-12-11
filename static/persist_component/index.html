@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;height:0}</style>
+</head><body>
+<script>
+"use strict";
+/* DrugLens AI - local persistence bridge. One sessionStorage entry, this tab only. */
+(function () {
+  var TOPIC = 'druglens_state_v1';
+  var lastSent = null;
+  var timer = null;
+
+  function send(type, data) {
+    var msg = Object.assign({isStreamlitMessage: true, type: type}, data || {});
+    try { window.parent.postMessage(msg, '*'); } catch (e) {}
+  }
+
+  function read() {
+    try {
+      var raw = sessionStorage.getItem(TOPIC);
+      var parsed = raw ? JSON.parse(raw) : {};
+      return (parsed && typeof parsed === 'object') ? parsed : {};
+    } catch (e) { return {}; }
+  }
+
+  function write(raw) {
+    try {
+      var incoming = (typeof raw === 'string') ? JSON.parse(raw) : raw;
+      if (!incoming || typeof incoming !== 'object') return;
+      var obj = read();
+      for (var k in incoming) {
+        if (Object.prototype.hasOwnProperty.call(incoming, k)) obj[k] = incoming[k];
+      }
+      sessionStorage.setItem(TOPIC, JSON.stringify(obj));
+    } catch (e) { /* the app still works without this */ }
+  }
+
+  window.addEventListener('message', function (event) {
+    var data = event.data;
+    if (!data || typeof data !== 'object') return;
+    if (data.type !== 'streamlit:render') return;
+    if (timer) { clearInterval(timer); timer = null; }
+    // Streamlit sends args as an object here; older versions used [args].
+    var args = Array.isArray(data.args) ? (data.args[0] || {}) : (data.args || {});
+    if (typeof args.save === 'string') write(args.save);
+    send('streamlit:setFrameHeight', {height: 0});
+    if (args.report) {
+      var state = read();
+      var text = JSON.stringify(state);
+      if (text !== lastSent) {
+        lastSent = text;
+        send('streamlit:setComponentValue', {value: state, dataType: 'json'});
+      }
+    }
+  });
+
+  send('streamlit:componentReady', {apiVersion: 1});
+  send('streamlit:setFrameHeight', {height: 0});
+
+  // The parent attaches its listener when the iframe finishes loading, so the
+  // first "ready" can arrive too early. Repeat it until the first render.
+  var tries = 0;
+  timer = setInterval(function () {
+    if (lastSent !== null || tries++ > 25) { clearInterval(timer); timer = null; return; }
+    send('streamlit:componentReady', {apiVersion: 1});
+    send('streamlit:setFrameHeight', {height: 0});
+  }, 150);
+})();
+</script>
+</body></html>

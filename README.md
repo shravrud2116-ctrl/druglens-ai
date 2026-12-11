@@ -1,11 +1,14 @@
 # DrugLens AI
 
-An AI-powered drug-discovery **web app** built for *Science Beyond Boundaries*.
+An AI-powered drug-discovery **web app** built for *Science Beyond Boundaries* by
+**Team TriLens: Rudra Kanase, Shravani Landge and Kirtika Bhagat**.
 Analyse a molecule, check its drug-likeness, and screen it against 12 Tox21
 assays with models trained on real data.
 
 - **Guest only, no account.** Every tool works with no sign-in, and the app
   keeps no work on a server. Use the download buttons to keep a result.
+- **Large screen mode.** Bigger text and a simpler layout for a projector. It is
+  on for every new visitor; the sidebar switch turns it off for that browser tab.
 - **Honest.** Predictions are for education and research screening only. Tox21
   measures cell assays, not human safety.
 
@@ -27,7 +30,8 @@ Data sources and attribution
 - Coverage reference sample: a fixed list of PubChem CIDs fetched once by `scripts/coverage_audit.py`. It is not in this repo, because the licence on individual PubChem records is not clear enough to redistribute; the measured result is in `assets/results/coverage.json`. No labels.
 - Models, metrics, thresholds, calibration, familiarity, coverage, neighbour data and feature importances: produced by this project's `train.py` and `scripts/coverage_audit.py` from the Tox21 data and the PubChem reference sample. No third-party model weights are shipped.
 
-Mean test ROC-AUC **0.794** (range 0.622–0.911; ±0.002 over 5 seeds). Accuracy
+Mean test ROC-AUC **0.794** for the deployed models (seed 42; range 0.622–0.911).
+The same pipeline over the 5-seed comparison run gives **0.796 ± 0.002**. Accuracy
 0.946, but a model that always says "inactive" already scores **0.939**, so accuracy
 is not the useful number. Mean recall is **0.149** at the default 0.5 cut-off and
 **pooled recall over all test actives is 0.172**: the models rank actives well but
@@ -149,7 +153,7 @@ Both passed on the build reported here.
 
 ```
 app.py                  the ten pages and the shell
-utils/                  chemistry, models, feature sets, plots, UI, auth, saved work
+utils/                  chemistry, models, feature sets, plots, UI, persistence bridge
 assets/models/          12 compressed Random Forests (about 64 MB)
 assets/results/         real metrics, probabilities, calibration, thresholds, importances
 assets/data/            tox21_clean.csv.gz (exact Tox21 match) and examples.json

@@ -34,6 +34,12 @@ GUEST_PRIVACY = (
     "browser tab only and disappears when you close it. We do not store it."
 )
 
+GUEST_STORE_PRIVACY = (
+    "We store none of your molecules or results. Molecule names you search go to "
+    "PubChem, and the host keeps ordinary technical server logs, such as IP address "
+    "and time."
+)
+
 STORE_PRIVACY = (
     "We store none of your molecules or results unless you sign in and press Save. "
     "Molecule names you search go to PubChem, and the host keeps ordinary technical "

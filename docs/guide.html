@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DrugLens AI — Project Guide</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<section class="cover">
+  <div>
+    <div class="kicker">Science Beyond Boundaries · AI in Drug Discovery</div>
+    <h1>DrugLens AI</h1>
+    <p class="lede">A drug-discovery web app you can install, with an offline backup for demo day: real Tox21 data, twelve trained
+    Random Forests, real RDKit chemistry, and an honest account of what each number in the app
+    can and cannot tell you.</p>
+  </div>
+  <div>
+    <div class="meta">
+      <div>Molecules trained on<b>7,820</b></div>
+      <div>Assays modelled<b>12</b></div>
+      <div>Mean test ROC-AUC<b>0.794</b></div>
+      <div>Models deployed<b>12</b></div>
+    </div>
+    <p class="foot">Project guide · 10 pages of the app explained · updated 10 December 2026 ·
+    public app and offline copy described in section 13 · for educational and research screening only, not medical advice.</p>
+  </div>
+</section>
+
+<!-- ============================ TOC ============================ -->
+<section class="page-break">
+  <div class="eyebrow">Contents</div>
+  <h1 style="font-size:20pt">What is in this guide</h1>
+  <div class="toc">
+    <ol>
+      <li><a href="#s1">One-minute summary</a></li>
+      <li><a href="#s2">What is real and what is not (honesty audit)</a></li>
+      <li><a href="#s3">What the project is and who it is for</a></li>
+      <li><a href="#s4">How the whole system fits together</a></li>
+      <li><a href="#s5">The data: Tox21, cleaned and split</a></li>
+      <li><a href="#s6">Training the models, and the real scores</a></li>
+      <li><a href="#s7">Every feature, step by step</a></li>
+      <li><a href="#s8">The lab tools and their arithmetic</a></li>
+      <li><a href="#s9">Design, accessibility, phone support</a></li>
+      <li><a href="#s10">How the claims were verified</a></li>
+      <li><a href="#s11">Limits, ethics and honest boundaries</a></li>
+      <li><a href="#s12">Judge questions and answers</a></li>
+      <li><a href="#s13">Running it yourself / file map</a></li>
+      <li><a href="#s14">Screenshot gallery</a></li>
+    </ol>
+  </div>
+
+  <h3>A note on this document</h3>
+  <p>Everything below was written from the code in this folder, not from a template. Numbers were
+  read out of the files that the training script produced (<span class="mono">assets/results/</span>),
+  and the screenshots are of this app running on this machine. Where a statement is an opinion, a
+  design choice or something we could not test, it says so.</p>
+
+  <div class="box real">
+    <h4>Three ways to use this guide</h4>
+    <ul>
+      <li><strong>To learn the project</strong> — read sections 1 to 6 in order; they cover the
+      problem, the honesty audit, the pipeline, the data and the models.</li>
+      <li><strong>To demo the app</strong> — keep section 7 open next to the laptop. Each page has
+      “what you see”, “what to do”, “underneath” and the edge cases that prove it works.</li>
+      <li><strong>Before facing judges</strong> — section 2 for the audit, section 10 for the
+      evidence, section 12 for the five questions, section 11 for the limits.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ 1. SUMMARY ============================ -->
+<section class="page-break" id="s1">
+  <div class="eyebrow">Section 1</div>
+  <h1>One-minute summary</h1>
+
+  <p><strong>What it is.</strong> A Streamlit web app that runs on one laptop or on a public web host. You give it a
+  molecule — by name, by structure string, or by uploading a CSV of many — and it answers two
+  questions in about a second:</p>
+  <ol>
+    <li><em>Is this molecule drug-like?</em> Molecular weight, lipophilicity, polar surface area,
+    hydrogen bonding, flexibility, the Rule of 5, Veber's rules, QED, PAINS alerts.</li>
+    <li><em>Does it look active in twelve standard toxicity lab assays?</em> Twelve Random Forest models,
+    trained on the public Tox21 dataset, each return a probability between 0% and 100%.</li>
+  </ol>
+
+  <h3>Why it is not a toy</h3>
+  <ul>
+    <li>The data is the real Tox21 table from MoleculeNet: 7,831 rows, 7,820 usable molecules,
+    12 assay labels.</li>
+    <li>The test set is built from <strong>chemical scaffolds that never appear in training</strong>,
+    so the scores describe new chemistry, not memorised chemistry.</li>
+    <li>Every property is computed live by RDKit, the same open-source toolkit used in industry and
+    in published cheminformatics papers.</li>
+    <li>The app shows its own error rates next to its predictions, and says out loud that these are
+    cell-assay results, not human safety.</li>
+  </ul>
+
+  <h3>Numbers a judge will remember</h3>
+  <table>
+    <thead><tr><th>Item</th><th class="num">Value</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td>Training molecules</td><td class="num">6,256</td><td>80% of the dataset, by scaffold</td></tr>
+      <tr><td>Validation / test molecules</td><td class="num">782 / 782</td><td>10% each, unseen scaffolds</td></tr>
+      <tr><td>Inputs per molecule</td><td class="num">2,222</td><td>2,215 fingerprint bits + 7 descriptors</td></tr>
+      <tr><td>Mean test ROC-AUC (Random Forest)</td><td class="num">0.794</td><td>Ranking quality across all 12 assays</td></tr>
+      <tr><td>Mean test accuracy</td><td class="num">0.946</td><td>High mostly because most molecules are inactive</td></tr>
+      <tr><td>Mean recall</td><td class="num">0.149</td><td>It misses many true actives — stated openly</td></tr>
+      <tr><td>Training time</td><td class="num">697.4 s</td><td>One full run on a laptop CPU</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box limit">
+    <h4>Read this before you present the app</h4>
+    <p>A 0.794 ROC-AUC means the model is useful for <em>ranking</em> which compounds deserve a wet-lab
+    test. It does not mean the predictions are correct 79.4% of the time, and nothing here is a
+    statement about human safety, dose, or side effects.</p>
+  </div>
+</section>
+
+<!-- ============================ 2. HONESTY AUDIT ============================ -->
+<section class="page-break" id="s2">
+  <div class="eyebrow">Section 2</div>
+  <h1>What is real and what is not</h1>
+
+  <p>Short answer: <strong>no data in this project is invented.</strong> There is no fake molecule,
+  no made-up score, no hard-coded table of results. But a project like this always contains a second
+  category of things — <em>author's choices</em>: labels, thresholds, wording, branding. Those are
+  not fake data, but they are not measurements either, and a judge may ask. This section separates
+  the two, item by item, so nothing surprises you on stage.</p>
+
+  <h3>2.1 Fully real, produced by this project</h3>
+  <table>
+    <thead><tr><th style="width:34%">Thing</th><th>Where it comes from</th><th style="width:22%">Proof in the folder</th></tr></thead>
+    <tbody>
+      <tr><td>Tox21 dataset</td><td>Public MoleculeNet distribution (NIH/EPA/FDA Tox21 programme), downloaded once and kept locally</td><td><span class="mono">assets/data/tox21.csv.gz</span></td></tr>
+      <tr><td>Assay labels</td><td>The real measured Tox21 outcomes for each molecule and assay</td><td>same file, 12 label columns</td></tr>
+      <tr><td>12 trained Random Forest models</td><td>Trained once from those labels; the deployed build ships these 12 files, compressed to 67 MB. The comparison families (Logistic Regression, Extra Trees, XGBoost, LightGBM) stay as saved metrics only — their model files are not deployed.</td><td><span class="mono">assets/models/</span> — 12 files</td></tr>
+      <tr><td>ROC-AUC, accuracy, precision, recall, F1</td><td>scikit-learn, computed on the held-out scaffold test set</td><td><span class="mono">assets/results/metrics.csv</span></td></tr>
+      <tr><td>ROC curves, confusion matrices</td><td>Built from the same test-set predictions</td><td><span class="mono">roc_curves.json</span>, <span class="mono">confusion_matrices.json</span></td></tr>
+      <tr><td>Feature importances</td><td>Read out of the trained trees (mean decrease in impurity)</td><td><span class="mono">feature_importance.csv</span></td></tr>
+      <tr><td>Molecule properties</td><td>Computed live by RDKit every time you analyse a molecule</td><td><span class="mono">utils/chemistry.py</span></td></tr>
+      <tr><td>Name → structure lookup</td><td>Live query to PubChem PUG REST (NIH); only the typed name leaves the machine</td><td><span class="mono">utils/pubchem.py</span></td></tr>
+      <tr><td>The 7 reference molecules</td><td>Fetched from PubChem once and stored, with their CID and formula</td><td><span class="mono">assets/data/examples.json</span></td></tr>
+      <tr><td>3D structure</td><td>RDKit generates a real conformer (ETKDG v3) and relaxes it with molecular mechanics (MMFF)</td><td><span class="mono">chemistry.embed_3d</span></td></tr>
+      <tr><td>Formula weight, dilution, solution answers</td><td>Calculated on every keystroke from RDKit's periodic table</td><td><span class="mono">utils/labtools.py</span></td></tr>
+      <tr><td>Screenshots</td><td>Captured from this app running in a real Chromium browser</td><td><span class="mono">screenshots/</span> — 44 images: 36 page shots, 4 contact sheets, 3 poster frames, 1 layout report</td></tr>
+      <tr><td>Layout measurements</td><td>Measured in the browser with JavaScript (overflow, clipped cards, tap targets)</td><td><span class="mono">reports/layout_check.json</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.2 Author's choices — not data, not fake either</h3>
+  <div class="box authored">
+    <h4>Say it like this if asked</h4>
+    <p>“These are presentation and design decisions we made. They do not change any measurement, but
+    they are ours, not the dataset's.”</p>
+  </div>
+  <table>
+    <thead><tr><th style="width:30%">Thing</th><th>What it actually is</th></tr></thead>
+    <tbody>
+      <tr><td>Risk bands: low &lt; 30%, medium 30–70%, high ≥ 70%</td><td>Chosen by us to turn a probability into a coloured label. 0.5 is the model's own decision cut-off; 30 and 70 are not clinically validated numbers.</td></tr>
+      <tr><td>“The model is confident…” wording</td><td>A rule we wrote: distance from 0.5 of at least 0.35 → “confident”, at least 0.15 → “leans one way”, otherwise “uncertain”. Plain-English framing, not a calibrated confidence interval.</td></tr>
+      <tr><td>The 12 assay descriptions</td><td>Written by the project author from standard biology. They explain what each assay measures; the numbers under them still come from the models.</td></tr>
+      <tr><td>Brand: “DrugLens AI”, logo, colours, taglines</td><td>Project identity created for the competition. The logo and icons are drawn procedurally by <span class="mono">scripts/make_icons.py</span>, not stock images.</td></tr>
+      <tr><td>English spelling and tone (“oestrogen”, “analyse”)</td><td>House style chosen for consistency.</td></tr>
+      <tr><td>Section names, page order, tool numbering (“TOOL 01 · STRUCTURE”)</td><td>Presentation structure for the competition narrative.</td></tr>
+      <tr><td>Primary model = Random Forest</td><td>A choice made after comparing the three families: RF mean AUC 0.794 vs Extra Trees 0.788, XGBoost 0.777, LightGBM 0.772 and Logistic Regression 0.652. The other families are trained and kept for the comparison page.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.3 Things that look like results but are approximations</h3>
+  <table>
+    <thead><tr><th style="width:30%">Thing</th><th>Honest description</th></tr></thead>
+    <tbody>
+      <tr><td>“Explanation” of a prediction</td><td>Two views are shown. (1) A <em>global</em> feature-importance view: the model's overall weights combined with the fingerprint bits present in your molecule, with the matching atoms highlighted on the real 2D structure. (2) <strong>Exact TreeSHAP values for this model on this molecule</strong>, computed by the shap library. Both are labelled, and neither proves cause.</td></tr>
+      <tr><td>“Relative weight 100% / 96% / …”</td><td>Importances rescaled so the strongest shown fragment is 100%. It is a comparison among the fragments displayed, not an absolute contribution.</td></tr>
+      <tr><td>Probability</td><td>Calibration was tested: Platt scaling and isotonic regression were fitted on the validation split and scored once on test. Mean Brier score went from 0.0484 to 0.0449 (Platt). It clearly improved, so the app shows calibrated probabilities.</td></tr>
+      <tr><td>Feature-importance chart</td><td>Top 50 inputs are saved per assay; the chart shows the top 15. Ranking, not causality.</td></tr>
+      <tr><td>ROC curves</td><td>Down-sampled to about 200 points per curve so the JSON stays small. The AUC value is computed from the full curve.</td></tr>
+      <tr><td>The 3D model</td><td>One generated conformer, chosen by a fixed random seed (42) and energy-minimised. Molecules are floppy; this is <em>a</em> plausible shape, not <em>the</em> shape.</td></tr>
+      <tr><td>QED, PAINS, Rule of 5, Veber</td><td>Published screening heuristics implemented with RDKit's own functions. Useful filters, not predictions of success.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.4 Demo-only scaffolding (used for testing, not shown as results)</h3>
+  <ul>
+    <li>The batch-screening screenshots upload a small CSV that the screenshot script writes to the
+    system temp folder: five structures taken from the PubChem reference file plus one deliberately
+    broken row (<span class="mono">abc</span>) so the error handling is visible. It is a test fixture;
+    the app ships no sample data of its own.</li>
+    <li><span class="mono">scripts/verify.py</span> hard-codes expected values (for example 180.16 for
+    aspirin) precisely so that a wrong answer fails the test. Those literals live in a test script,
+    never in the app.</li>
+  </ul>
+
+  <h3>2.5 Things we could not demonstrate</h3>
+  <div class="box limit">
+    <ul>
+      <li><strong>A physical phone.</strong> Layout was measured at 360, 390, 768 and 1280 px in
+      Chromium emulation. Nobody held a real phone.</li>
+      <li><strong>No-internet name search.</strong> The “PubChem unreachable” message exists in the
+      code but was not produced by actually pulling the network cable.</li>
+      <li><strong>PWA installation on a device.</strong> Manifest, icons and service worker are served and return 200 from the host. The browser's own Install or Add to Home Screen command is the supported route; it was not demonstrated on a physical phone. Every Streamlit page is rendered by the server, so an installed icon still needs a network connection — the offline demo uses the local copy instead.</li>
+      <li><strong>Browser refresh memory.</strong> A local sessionStorage bridge was added so small
+      inputs survive a refresh and are wiped when the tab closes. Very large uploaded data is not
+      kept in the browser. State is not written to disk, sent to a server, or stored in cookies. A
+      fresh tab always starts clean.</li>
+      <li><strong>Very large batch files.</strong> Tested with 5 rows. The app caps an upload at 200
+      rows to stay responsive; thousands of rows were never benchmarked.</li>
+      <li><strong>One split, one seed.</strong> The scores come from a single scaffold split at seed
+      42. A range over several seeds would be more rigorous.</li>
+    </ul>
+  </div>
+
+  <h3>2.6 Two sentences you should never say</h3>
+  <ul>
+    <li>“The model is 78.5% accurate at predicting toxicity.” → Say: “Mean ROC-AUC is 0.794 on
+    unseen scaffolds; that measures ranking, not accuracy.”</li>
+    <li>“The app explains why the molecule is toxic.” → Say: “The app shows which substructures this
+    model weighs heavily, using global feature importance.”</li>
+  </ul>
+</section>
+
+<!-- ============================ 3. WHAT IT IS ============================ -->
+<section id="s3">
+  <div class="eyebrow">Section 3</div>
+  <h1>What the project is and who it is for</h1>
+
+  <h3>The problem</h3>
+  <p>Bringing one new medicine to market takes roughly a decade and costs over a billion dollars, and
+  most candidate molecules fail — often because of toxicity found late. Before any compound reaches
+  an animal or a human, someone has to decide which few hundred of thousands of virtual molecules are
+  worth synthesising and testing. That first filter is where computational screening earns its place:
+  it is cheap, instant and wrong often enough that it must never be trusted alone.</p>
+
+  <h3>The idea</h3>
+  <p>DrugLens AI is that first filter, on a laptop. It takes a structure, checks whether it obeys the
+  well-known drug-likeness guidelines, and asks twelve models — one per Tox21 assay — how likely the
+  molecule is to be active in each. It then shows its own measured error rates beside the answer, so
+  the user can judge how much weight to give it.</p>
+
+  <h3>Who it is for</h3>
+  <ul>
+    <li><strong>Students</strong> learning what a QSAR model actually is, with a real dataset instead
+    of a spreadsheet of invented numbers.</li>
+    <li><strong>Competition judges</strong> who want to see the whole pipeline — data, split, training,
+    metrics, explanation, limitations — in one screen.</li>
+    <li><strong>Anyone curious</strong> who wants to type “ibuprofen” and see chemistry, drug-likeness
+    and twelve assay predictions in seconds.</li>
+  </ul>
+
+  <h3>What it deliberately is not</h3>
+  <table>
+    <thead><tr><th>Not this</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>A medical or regulatory tool</td><td>Tox21 measures activity in cell-based assays, not human safety, dose or metabolism.</td></tr>
+      <tr><td>A generative “AI invents a drug” demo</td><td>Nothing is generated. Every structure either comes from you, from PubChem, or from a CSV you upload.</td></tr>
+      <tr><td>A data-hungry service</td><td>Guests use every tool with no account. We store none of a guest's molecules or results: no account rows, no analytics, no tracking IDs. A molecule name you type is sent to PubChem, and the host keeps ordinary technical logs such as IP address and time. </td></tr>
+      <tr><td>State of the art</td><td>This is a solid classical baseline (fingerprints + Random Forest). Modern work uses graph neural networks and much larger pretraining sets; ours is honest and reproducible, not record-breaking.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Design principles we actually followed</h3>
+  <ol>
+    <li><strong>Real or nothing.</strong> No placeholder value anywhere in the app; if a number cannot
+    be computed, the app says so.</li>
+    <li><strong>Show the error bars.</strong> Every prediction page can show the measured test score
+    for that assay.</li>
+    <li><strong>Explain the limit before the result.</strong> The disclaimer sits in the header, the
+    sidebar and the footer.</li>
+    <li><strong>Works on a phone on a table.</strong> 44 px touch targets, sideways-scrolling tables,
+    a touch-capable 3D viewer.</li>
+  </ol>
+</section>
+
+<!-- ============================ 4. ARCHITECTURE ============================ -->
+<section id="s4">
+  <div class="eyebrow">Section 4</div>
+  <h1>How the whole system fits together</h1>
+
+  <div class="flow">
+    <div><b>1 · Data</b>Tox21 table downloaded once, saved locally</div>
+    <div><b>2 · Features</b>Morgan fingerprint + 7 RDKit descriptors</div>
+    <div><b>3 · Split</b>Bemis–Murcko scaffolds, 80/10/10</div>
+    <div><b>4 · Train</b>Random Forest per assay (+ LR, XGBoost)</div>
+    <div><b>5 · Read</b>Models, metrics, curves, importances</div>
+  </div>
+  <p style="font-size:8.5pt;color:#5d7480;margin-top:-6px">The top row runs once, from <span class="mono">train.py</span>. The row below runs on every visit, from <span class="mono">app.py</span>.</p>
+
+  <div class="flow">
+    <div><b>Input</b>Name (PubChem) · SMILES · CSV</div>
+    <div><b>Parse</b>RDKit builds the molecule, or explains the error</div>
+    <div><b>Describe</b>12 properties, Rule of 5, Veber, QED, PAINS</div>
+    <div><b>Predict</b>12 models × 300 trees → 12 probabilities</div>
+    <div><b>Explain</b>Top substructures + measured test score</div>
+  </div>
+
+  <h3>Two programs, one shared definition</h3>
+  <p><span class="mono">train.py</span> and the app must feed the models <em>exactly</em> the same
+  numbers in the same order, or predictions would be nonsense. Both import the feature definition
+  from one place — <span class="mono">utils/chemistry.py</span> — which fixes the fingerprint definitions (Morgan radius 2 with 2,048 bits, 167 MACCS keys, and seven descriptors) and their fixed order (2,222 columns in total).</p>
+
+  <h3>Files and their jobs</h3>
+  <table>
+    <thead><tr><th style="width:26%">File</th><th>Responsibility</th></tr></thead>
+    <tbody>
+      <tr><td><span class="mono">app.py</span></td><td>The nine pages, navigation, theme, page dispatch, caching.</td></tr>
+      <tr><td><span class="mono">train.py</span></td><td>Download → clean → featurise → scaffold split → train 12 Random Forests plus the LR and XGBoost comparison models → write every result file and the model card.</td></tr>
+      <tr><td><span class="mono">utils/chemistry.py</span></td><td>SMILES parsing, all 12 properties, Lipinski, Veber, QED, PAINS, Murcko scaffolds, 2D drawings, 3D conformers, feature vectors.</td></tr>
+      <tr><td><span class="mono">utils/predict.py</span></td><td>Loads models, predicts all 12 assays, risk bands, confidence wording, substructure explanation.</td></tr>
+      <tr><td><span class="mono">utils/store.py</span></td><td>Reads the saved model and result files, with caching.</td></tr>
+      <tr><td><span class="mono">utils/plots.py</span></td><td>Theme-aware Plotly charts: radar, heatmap, bars, ROC.</td></tr>
+      <tr><td><span class="mono">utils/labtools.py</span></td><td>Formula parser (brackets, hydrates) and the three bench calculators.</td></tr>
+      <tr><td><span class="mono">utils/pubchem.py</span></td><td>Name → structure over PubChem PUG REST, with a distinct message for every failure.</td></tr>
+      <tr><td><span class="mono">utils/ui.py</span></td><td>The design system: CSS variables, light/dark palettes, cards, badges, themed tables, animations.</td></tr>
+      <tr><td><span class="mono">utils/endpoints.py</span></td><td>The 12 assay codes and their plain-English descriptions.</td></tr>
+      <tr><td><span class="mono">static/</span></td><td>PWA manifest, icons, service worker, and a locally served copy of 3Dmol.js so the 3D viewer works without internet.</td></tr>
+      <tr><td><span class="mono">scripts/</span></td><td>Refresh reference molecules, draw icons, functional verification, screenshots + layout checks.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Why the app is fast the second time</h3>
+  <p>Streamlit re-runs the whole script on every interaction, so expensive work is cached:
+  the 12 model files are loaded once per session (<span class="mono">st.cache_resource</span>),
+  metrics and result files once per session, 2D drawings and 3D conformers per molecule
+  (<span class="mono">st.cache_data</span>). The first analysis of a molecule takes about a second;
+  repeats are instant.</p>
+</section>
+
+<!-- ============================ 5. DATA ============================ -->
+<section id="s5">
+  <div class="eyebrow">Section 5</div>
+  <h1>The data: Tox21, cleaned and split</h1>
+
+  <h3>What Tox21 is</h3>
+  <p>Twenty-first Century Toxicology is a US government collaboration between the NIH, the EPA and the
+  FDA. It ran the same twelve cell-based assays on thousands of chemicals to find which ones disturb
+  biological pathways that matter for toxicity — hormone receptors, stress responses, DNA damage.
+  MoleculeNet repackaged the results into one tidy table for machine learning, and that is the table
+  this project uses.</p>
+
+  <dl class="kv">
+    <dt>File</dt><dd><span class="mono">assets/data/tox21.csv.gz</span> (120 KB compressed; downloaded once, then local)</dd>
+    <dt>Raw rows</dt><dd>7,831</dd>
+    <dt>Removed</dt><dd>11 rows whose SMILES RDKit could not parse (recorded, never silently dropped)</dd>
+    <dt>Usable molecules</dt><dd>7,820</dd>
+    <dt>Labels per molecule</dt><dd>12, one per assay, as 0 / 1 / missing</dd>
+    <dt>Distinct scaffolds</dt><dd>2,322 Murcko scaffolds</dd>
+  </dl>
+
+  <h3>Why labels are missing, and what happens to them</h3>
+  <p>Not every chemical was tested in every assay: the raw table is full of blanks. For each assay the
+  training script keeps only the molecules that actually have a 0 or a 1 for that assay. That is why
+  the test-set size differs per assay (575 to 731 molecules) instead of being the same 782 everywhere.
+  This is correct handling of real data, and it is worth pointing out to a judge — the alternative,
+  filling blanks with zeros, would invent thousands of fake negatives.</p>
+
+  <h3>The split: scaffolds, not random rows</h3>
+  <p>A random split puts near-duplicates of the same molecule family on both sides, so the test score
+  flatters the model. Drug discovery has known this for years, so the standard is a
+  <strong>Bemis–Murcko scaffold split</strong>: every molecule is reduced to its ring-and-linker
+  skeleton, and whole skeletons are assigned to one side only.</p>
+  <ul>
+    <li>Scaffolds are grouped, largest first.</li>
+    <li>Groups fill training until 80% is reached; the next groups become validation, the rest test.</li>
+    <li>Molecules with no ring at all are treated as their own group, so they cannot leak either.</li>
+    <li>Result: <strong>6,256 train / 782 validation / 782 test</strong>, seed 42 — reproducible to the row.</li>
+  </ul>
+
+  <div class="box real">
+    <h4>Why this matters for the story</h4>
+    <p>A random split would have produced a noticeably higher ROC-AUC. We chose the harder split on
+    purpose, because a number that survives unseen chemistry is the only number worth showing.</p>
+  </div>
+
+  <h3>Reference molecules</h3>
+  <p>Seven well-known drugs (aspirin, paracetamol, ibuprofen, caffeine, penicillin G, metformin,
+  atorvastatin) are fetched from PubChem by <span class="mono">scripts/build_examples.py</span> and
+  stored with their PubChem CID, molecular formula and RDKit molecular weight. The app never types a
+  structure by hand — if you press “use an example”, you are using a PubChem record.</p>
+</section>
+
+<!-- ============================ 6. MODELS ============================ -->
+<section id="s6">
+  <div class="eyebrow">Section 6</div>
+  <h1>Training the models, and the real scores</h1>
+
+  <h3>Features: how a molecule becomes 2,222 numbers</h3>
+  <ul>
+    <li><strong>Morgan fingerprint</strong> — 2,048 bits recording which small atom neighbourhoods
+    (an atom plus its neighbours and their neighbours, radius 2) exist. This is the standard way to
+    hand a molecule to a tree model.</li>
+    <li><strong>Seven whole-molecule descriptors</strong> — molecular weight, Crippen LogP, TPSA,
+    H-bond donors, H-bond acceptors, rotatable bonds, ring count. They add the “size and greasiness”
+    information that a fingerprint alone cannot express.</li>
+  </ul>
+
+  <h3>The model families</h3>
+  <table>
+    <thead><tr><th style="width:24%">Model</th><th>Settings actually used</th><th style="width:20%">Role</th></tr></thead>
+    <tbody>
+      <tr><td>Random Forest <strong>(primary)</strong></td><td>300 trees, √features per split, <span class="mono">class_weight="balanced"</span>, seed 42</td><td>What the app predicts with</td></tr>
+      <tr><td>Logistic Regression</td><td>Standard-scaled features, <span class="mono">liblinear</span>, 2,000 iterations, balanced weights</td><td>Linear baseline for comparison</td></tr>
+      <tr><td>XGBoost</td><td>300 trees, depth 5, learning rate 0.08, subsample 0.8, column sample 0.8, L2 1.0, histogram method</td><td>Modern gradient-boosting comparison</td></tr>
+    </tbody>
+  </table>
+  <p><span class="mono">class_weight="balanced"</span> is doing real work: in several assays fewer
+  than 3% of molecules are active, so an unweighted model would simply learn to answer “inactive”
+  every time and score above 95% accuracy while being useless.</p>
+
+  <h3>Random Forest, test split (unseen scaffolds)</h3>
+  <table>
+    <thead><tr>
+      <th>Assay</th><th class="num">ROC-AUC</th><th class="num">Accuracy</th><th class="num">Precision</th>
+      <th class="num">Recall</th><th class="num">F1</th><th class="num">Molecules</th><th class="num">Actives</th>
+    </tr></thead>
+    <tbody>
+      <tr><td>NR-AR</td><td class="num">0.653</td><td class="num">0.970</td><td class="num">0.000</td><td class="num">0.000</td><td class="num">0.000</td><td class="num">731</td><td class="num">22</td></tr>
+      <tr><td>NR-AR-LBD</td><td class="num">0.673</td><td class="num">0.983</td><td class="num">0.750</td><td class="num">0.214</td><td class="num">0.333</td><td class="num">688</td><td class="num">14</td></tr>
+      <tr><td>NR-AhR</td><td class="num">0.904</td><td class="num">0.940</td><td class="num">0.938</td><td class="num">0.278</td><td class="num">0.429</td><td class="num">664</td><td class="num">54</td></tr>
+      <tr><td>NR-Aromatase</td><td class="num">0.861</td><td class="num">0.962</td><td class="num">1.000</td><td class="num">0.080</td><td class="num">0.148</td><td class="num">610</td><td class="num">25</td></tr>
+      <tr><td>NR-ER</td><td class="num">0.622</td><td class="num">0.902</td><td class="num">0.250</td><td class="num">0.016</td><td class="num">0.031</td><td class="num">640</td><td class="num">61</td></tr>
+      <tr><td>NR-ER-LBD</td><td class="num">0.734</td><td class="num">0.961</td><td class="num">1.000</td><td class="num">0.034</td><td class="num">0.067</td><td class="num">711</td><td class="num">29</td></tr>
+      <tr><td>NR-PPAR-gamma</td><td class="num">0.801</td><td class="num">0.973</td><td class="num">0.714</td><td class="num">0.238</td><td class="num">0.357</td><td class="num">660</td><td class="num">21</td></tr>
+      <tr><td>SR-ARE</td><td class="num">0.800</td><td class="num">0.877</td><td class="num">0.750</td><td class="num">0.247</td><td class="num">0.372</td><td class="num">575</td><td class="num">85</td></tr>
+      <tr><td>SR-ATAD5</td><td class="num">0.880</td><td class="num">0.972</td><td class="num">1.000</td><td class="num">0.048</td><td class="num">0.091</td><td class="num">714</td><td class="num">21</td></tr>
+      <tr><td>SR-HSE</td><td class="num">0.821</td><td class="num">0.945</td><td class="num">0.700</td><td class="num">0.175</td><td class="num">0.280</td><td class="num">649</td><td class="num">40</td></tr>
+      <tr><td>SR-MMP</td><td class="num">0.911</td><td class="num">0.925</td><td class="num">0.724</td><td class="num">0.368</td><td class="num">0.488</td><td class="num">588</td><td class="num">57</td></tr>
+      <tr><td>SR-p53</td><td class="num">0.874</td><td class="num">0.949</td><td class="num">0.500</td><td class="num">0.086</td><td class="num">0.146</td><td class="num">686</td><td class="num">35</td></tr>
+    </tbody>
+    <tfoot><tr><td>Mean over 12 assays</td><td class="num">0.794</td><td class="num">0.946</td><td class="num">0.694</td><td class="num">0.149</td><td class="num">0.228</td><td class="num">—</td><td class="num">—</td></tr></tfoot>
+  </table>
+
+  <p>Best assay by test ROC-AUC: <strong>SR-MMP (0.911)</strong>. Weakest: <strong>NR-ER (0.622)</strong>.
+  The spread is real: a scaffold split is hard, and some assays have very few actives in the test set.</p>
+
+  <h3>Model comparison (mean test ROC-AUC)</h3>
+  <table>
+    <thead><tr><th>Model</th><th class="num">Mean test AUC</th><th class="num">Mean validation AUC</th><th>Comment</th></tr></thead>
+    <tbody>
+      <tr><td>Random Forest</td><td class="num">0.794</td><td class="num">0.822</td><td>Deployed for predictions</td></tr>
+      <tr><td>Extra Trees</td><td class="num">0.788</td><td class="num">0.814</td><td>Comparison only</td></tr>
+      <tr><td>XGBoost</td><td class="num">0.777</td><td class="num">0.776</td><td>Comparison only</td></tr>
+      <tr><td>LightGBM</td><td class="num">0.772</td><td class="num">0.790</td><td>Comparison only</td></tr>
+      <tr><td>Logistic Regression</td><td class="num">0.652</td><td class="num">0.666</td><td>Comparison only</td></tr>
+    </tbody>
+  </table>
+
+
+  <h3>What else was measured (all from the same run)</h3>
+  <table>
+    <thead><tr><th>Question</th><th class="num">Result</th><th>How it was measured</th></tr></thead>
+    <tbody>
+      <tr><td>How much does the score move with the random seed?</td>
+        <td class="num">0.796</td>
+        <td>Mean test ROC-AUC over 5 seeds</td></tr>
+      <tr><td>What would a random split score?</td>
+        <td class="num">0.853</td>
+        <td>Same model, random 80/10/10 split, the same 5 seeds; gap
+        +0.057</td></tr>
+      <tr><td>Are the probabilities calibrated?</td>
+        <td class="num">yes</td>
+        <td>Platt and isotonic fitted on validation, scored once on test; Brier
+        0.0484 → 0.0449</td></tr>
+      <tr><td>What does a validation-chosen threshold do?</td>
+        <td class="num">0.348</td>
+        <td>Mean test F1 at the per-assay validation best-F1 threshold, against
+        0.228 at 0.5</td></tr>
+      <tr><td>Is a molecule familiar to the model?</td>
+        <td class="num">0.57</td>
+        <td>Tanimoto to the nearest training molecule; familiar at or above this value</td></tr>
+      <tr><td>How many settings were tried?</td>
+        <td class="num">17</td>
+        <td>3-fold scaffold-grouped CV inside the training split; every row kept in
+        <span class="mono">experiments/log.csv</span></td></tr>
+    </tbody>
+  </table>
+  <h3>How to read the low recall without flinching</h3>
+  <p>Recall of 0.000 on NR-AR means: of the 22 genuinely active test molecules, the model flagged about 0 at the standard 0.5 cut-off. That is the honest consequence of rare positives plus a fixed cut-off. ROC-AUC (0.653 for the same assay) says the model still <em>ranks</em> actives above inactives well. For screening, ranking is what you want — you send the top of the list to the lab, not everything above 50%.</p>
+  <p>The full picture, including validation numbers, confusion matrices and the run duration
+  (697.4 s), is in <span class="mono">model_card.md</span>, rewritten by every training run.</p>
+</section>
+
+<!-- ============================ 7. FEATURES ============================ -->
+<section id="s7">
+  <div class="eyebrow">Section 7</div>
+  <h1>Every feature, step by step</h1>
+  <p>The app has nine pages, reached from the sidebar. <b>What This Model Knows</b> reports the measured coverage of real chemistry. There is no login and no account: every tool works for a guest, and nothing you enter is stored on the host. Below, each page gets: what you see, what to
+  do, what happens underneath, and the edge cases that prove it is real software.</p>
+
+  <!-- 1 -->
+  <div class="feature">
+    <h3>1 · Home / Dashboard <span class="tag">landing</span></h3>
+    <div class="grid2">
+      <div>
+        <h4>What you see</h4>
+        <p>A hero card with the product name, four live stat tiles (molecules used, mean test ROC-AUC,
+        number of assays, training molecules), the four-step pipeline, shortcut buttons to the three
+        main tools, and an honest limitations strip.</p>
+        <h4>What to do</h4>
+        <p>Press a shortcut, or use the sidebar. First-time visitors should read the tile captions —
+        they say where each number came from.</p>
+      </div>
+      <div>
+        <h4>Underneath</h4>
+        <p>Every tile is read from <span class="mono">training_summary.json</span> and
+        <span class="mono">dataset_stats.json</span> at load time. If the models were missing, the page
+        would say “Models not trained yet” instead of showing numbers.</p>
+        <h4>Edge case</h4>
+        <p>Delete <span class="mono">assets/models/</span> and the app refuses to predict rather than
+        inventing a score.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="feature">
+    <h3>2 · Molecule Analyzer <span class="tag">structure</span></h3>
+    <div class="grid2">
+      <div>
+        <h4>What you see</h4>
+        <p>Two input modes (name / SMILES), a reference-molecule picker, then: 2D depiction, a 12-value
+        property card, Rule of 5 and Veber verdicts with icon + text, a QED score, PAINS alerts, a
+        five-axis radar, and an interactive 3D model.</p>
+        <h4>What to do</h4>
+        <ol>
+          <li>Type <span class="mono">ibuprofen</span> and press Analyse — PubChem supplies the
+          structure (CID 3672, C13H18O2, 206.28 g/mol).</li>
+          <li>Or paste <span class="mono">CC(=O)Oc1ccccc1C(=O)O</span> to work fully offline.</li>
+          <li>Drag the 3D model to rotate; use the toggle if you prefer the static view.</li>
+        </ol>
+      </div>
+      <div>
+        <h4>Underneath</h4>
+        <p>RDKit parses the SMILES, computes molecular weight, Crippen LogP, TPSA, donors, acceptors,
+        rotatable bonds, ring count, QED and PAINS; Lipinski and Veber are applied to those values.
+        3D uses ETKDG v3 then MMFF (250 iterations) with hydrogens added.</p>
+        <h4>Edge cases</h4>
+        <p><span class="mono">abc</span> → “That SMILES could not be read…” (no crash).
+        A molecule over 120 heavy atoms is refused with its atom count. An unknown name gives a
+        PubChem-specific message telling you to paste SMILES instead.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="feature">
+    <h3>3 · AI Toxicity Prediction <span class="tag">prediction</span></h3>
+    <div class="grid2">
+      <div>
+        <h4>What you see</h4>
+        <p>Summary tiles (highest probability, number of high-risk assays, mean across assays), twelve
+        animated probability bars grouped into nuclear-receptor and stress-response assays, each with
+        an icon + text risk label, a plain-English assay description, a confidence note, a measured
+        reliability table (test ROC-AUC and active count per assay), and the substructure explanation.</p>
+        <h4>What to do</h4>
+        <p>Analyse a molecule first (the page reuses the last one), then open “Explain which assay?” to
+        see the fragments that drive a specific prediction.</p>
+      </div>
+      <div>
+        <h4>Underneath</h4>
+        <p>The same 2,222-number vector goes through all twelve models; each probability is the Platt-calibrated score of that model's tree votes. Risk bands are &lt;30% / 30–70% / ≥70%. Reliability comes from
+        <span class="mono">metrics.csv</span>, so a weak assay looks weak on screen.</p>
+        <h4>Honesty built in</h4>
+        <p>The page states that the score is a Calibrated score fitted on the validation split, that it is a screening score and not a human-safety risk, and that the global explanation is not a proof of cause.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="feature">
+    <h3>4 · Compare Molecules <span class="tag">2–4 molecules</span></h3>
+    <div class="grid2">
+      <div>
+        <h4>What you see</h4>
+        <p>Two to four molecules side by side: a property table with the best and worst value
+        highlighted per row, an overlaid radar chart, per-property bars, and a 12 × N assay heatmap.</p>
+        <h4>What to do</h4>
+        <p>Add structures by SMILES or name, remove any of them, and read across rows to see who wins
+        on weight, polarity, flexibility or predicted assay activity.</p>
+      </div>
+      <div>
+        <h4>Underneath</h4>
+        <p>Each molecule is analysed independently and cached; highlights are computed from the values
+        in that column, not from a fixed list. Duplicate molecules are de-duplicated by canonical
+        SMILES so you cannot compare a molecule with itself.</p>
+        <h4>Edge case</h4>
+        <p>One invalid row is reported in place and the other molecules still compare.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <div class="feature">
+    <h3>5 · Batch Screening <span class="tag">CSV, up to 200 rows</span></h3>
+    <div class="grid2">
+      <div>
+        <h4>What you see</h4>
+        <p>An upload box (CSV with a SMILES column, or name column), a paste box for quick lists, a
+        “Run screening” button, a results table with a row per molecule, a summary of valid vs invalid
+        rows, and a download button for the results CSV.</p>
+        <h4>What to do</h4>
+        <ol>
+          <li>Prepare a CSV whose first column header is <span class="mono">smiles</span>.</li>
+          <li>Upload, press Run screening.</li>
+          <li>Sort by the highest predicted probability, then download the table.</li>
+        </ol>
+      </div>
+      <div>
+        <h4>Underneath</h4>
+        <p>Rows are parsed one by one; unreadable structures are collected and counted instead of
+        aborting the file. Predictions run through the same twelve models, and the download is
+        generated from the same DataFrame you see.</p>
+        <h4>Edge cases</h4>
+        <p>A file with one bad row reports “4 valid, 1 invalid” — exactly what the verification script
+        checks. Uploads are capped at 200 rows to keep phones responsive.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 -->
+  <div class="feature">
+    <h3>6 · Model Performance <span class="tag">evidence</span></h3>
+    <div class="grid2">
+      <div>
+        <h4>What you see</h4>
+        <p>Header tiles (molecules, inputs, models trained, mean AUC), a model selector, a split
+        selector, and six tabs: Metrics, ROC curves, Confusion matrix, Feature importance, Model
+        comparison, Dataset.</p>
+        <h4>What to do</h4>
+        <p>This is the page to open when a judge asks “how do you know it works?”. Switch the split to
+        Validation to see the model was not tuned on test data.</p>
+      </div>
+      <div>
+        <h4>Underneath</h4>
+        <p>Nothing here is computed live — every number, curve and matrix is loaded from the files
+        <span class="mono">train.py</span> wrote. That is deliberate: the evidence page cannot drift
+        away from the training run.</p>
+        <h4>Detail worth noticing</h4>
+        <p>The dataset tab shows class balance per assay, which explains the low recall in one glance.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7 -->
+  <div class="feature">
+    <h3>7 · What This Model Knows <span class="tag">coverage</span></h3>
+    <div class="grid2">
+      <div>
+        <h4>What you see</h4>
+        <p>Measured coverage only. Against 6,256 training molecules, a fixed PubChem sample is
+        <strong>37.0%</strong> familiar, <strong>27.0%</strong> somewhat unfamiliar and
+        <strong>36.0%</strong> outside the model's experience; the median nearest-neighbour Tanimoto
+        is <strong>0.500</strong>. The page states the guards (4 heavy atoms / 5 fingerprint bits,
+        a metal atom, a salt or a mixture) and what happened to the 141 hard molecules that were
+        probed, of which 136 could be read.</p>
+        <h4>What to do</h4>
+        <p>Read it before claiming the model works on any molecule. It answers “how far does this
+        generalise?” with a measured number instead of a promise.</p>
+      </div>
+      <div>
+        <h4>Underneath</h4>
+        <p>Every figure comes from <span class="mono">assets/results/coverage.json</span>, written by
+        <span class="mono">scripts/coverage_audit.py</span>. The band cut-offs were fixed on
+        validation molecules first and then applied to the PubChem sample, so the test chemistry did
+        not choose them.</p>
+        <h4>Edge cases</h4>
+        <p>A molecule in the outside-experience band has its risk labels greyed and carries an
+        “Unreliable here” badge on the prediction page. A confident red or green label is never shown
+        where the model has no experience.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8 -->
+  <div class="feature">
+    <h3>8 · Lab Tools <span class="tag">bench calculators</span></h3>
+    <div class="grid2">
+      <div>
+        <h4>What you see</h4>
+        <p>Three tools: formula weight (with a per-element breakdown table), dilution
+        (C₁V₁ = C₂V₂, leave exactly one box empty), and solution maker (mass from M, V and molar mass).</p>
+        <h4>What to do</h4>
+        <p>Type <span class="mono">Al2(SO4)3</span> → 342.15 g/mol. Leave V₂ empty in a dilution to
+        solve for it. Enter 0.1 M, 250 mL and 58.44 g/mol to get 1.4611 g of NaCl.</p>
+      </div>
+      <div>
+        <h4>Underneath</h4>
+        <p>A small parser reads element symbols, counts, brackets, hydrates on <span class="mono">.</span>
+        or <span class="mono">·</span>, and leading multipliers like 5H₂O; atomic weights come from
+        RDKit's periodic table (all 118 elements), not from rounded constants in the code.</p>
+        <h4>Edge cases</h4>
+        <p>Unbalanced brackets, an unknown symbol, or two empty dilution boxes produce a written
+        explanation, never a wrong number.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10 -->
+  <div class="feature">
+    <h3>9 · Methodology &amp; About <span class="tag">the case</span></h3>
+    <div class="grid2">
+      <div>
+        <h4>What you see</h4>
+        <p>The pipeline as a diagram, dataset provenance, the split strategy, what the model can and
+        cannot claim, the ethics statement, references, and the install/run instructions.</p>
+        <h4>What to do</h4>
+        <p>Scroll it once before a demo so you can point at the exact sentence that answers a hard
+        question.</p>
+      </div>
+      <div>
+        <h4>Underneath</h4>
+        <p>Static explanatory content — the only page in the app with no computed numbers, and it is
+        labelled as such.</p>
+        <h4>Why it exists</h4>
+        <p>Because a model without a stated scope is a liability. This page is the scope.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Cross-cutting features</h3>
+  <table>
+    <thead><tr><th style="width:26%">Feature</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Dark / light theme</td><td>Full palette swap via CSS variables; the choice survives reloads through the URL (<span class="mono">?theme=dark</span>).</td></tr>
+      <tr><td>Large screen mode</td><td>Larger type and a simpler layout for a projector or a phone held up to judges. It is on by default; the switch is in the sidebar.</td></tr>
+      <tr><td>Sortable themed tables</td><td>Custom HTML tables that follow the palette and sort on click, because Streamlit's native dataframe cannot be themed.</td></tr>
+      <tr><td>Tooltips</td><td>Every non-obvious control has a help icon explaining the parameter in plain English.</td></tr>
+      <tr><td>Reduced motion</td><td>All animation is disabled automatically when the operating system asks for reduced motion.</td></tr>
+      <tr><td>PWA assets</td><td>Manifest, two icon sizes, theme colour and a service worker are served locally, so the app can be added to a home screen as a shortcut.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================ 8. LAB TOOLS ============================ -->
+<section id="s8">
+  <div class="eyebrow">Section 8</div>
+  <h1>The lab tools and their arithmetic</h1>
+  <p>These are the calculations a student does at the bench every week, done instantly and shown with
+  the working. Nothing is stored; change an input and the answer changes.</p>
+
+  <h3>8.1 Formula weight</h3>
+  <p>Parse the formula into element counts, multiply each count by RDKit's standard atomic weight, sum,
+  then show each element's share of the total. Supported syntax:</p>
+  <table>
+    <thead><tr><th>Input</th><th class="num">Result</th><th>What it demonstrates</th></tr></thead>
+    <tbody>
+      <tr><td><span class="mono">C9H8O4</span></td><td class="num">180.16</td><td>Plain formula (aspirin)</td></tr>
+      <tr><td><span class="mono">Al2(SO4)3</span></td><td class="num">342.15</td><td>Nested brackets with a multiplier</td></tr>
+      <tr><td><span class="mono">Ca(OH)2</span></td><td class="num">74.09</td><td>Two-element group</td></tr>
+      <tr><td><span class="mono">CuSO4.5H2O</span></td><td class="num">249.68</td><td>Hydrate with a leading multiplier</td></tr>
+      <tr><td><span class="mono">K4[Fe(CN)6]</span></td><td class="num">368.35</td><td>Square brackets</td></tr>
+    </tbody>
+  </table>
+  <p>Unbalanced brackets and unknown symbols are explained in words — for example
+  “'Xx' is not a chemical element I recognise”.</p>
+
+  <h3>8.2 Dilution (C₁V₁ = C₂V₂)</h3>
+  <p>Fill any three boxes and leave the fourth empty; the app solves for it and states the volume of
+  solvent to add, which is the number you actually need at the bench.</p>
+  <table>
+    <thead><tr><th>Given</th><th>Solved</th><th>Shown to the user</th></tr></thead>
+    <tbody>
+      <tr><td>C₁ = 1 M, V₁ = 10 mL, C₂ = 0.1 M</td><td>V₂</td><td>100 mL final volume, add 90 mL solvent</td></tr>
+      <tr><td>C₁ = 2 M, V₁ = 5 mL, V₂ = 50 mL</td><td>C₂</td><td>0.2 M</td></tr>
+    </tbody>
+  </table>
+  <p>Units can be mixed (mM / M, µL / mL) because the calculator converts before solving. Leaving two
+  or more boxes empty is refused with: “Leave exactly one box empty so I know what to calculate.”</p>
+
+  <h3>8.3 Solution maker</h3>
+  <p>Mass = molarity × volume (in litres) × molar mass. Example: 0.1 M NaCl in 250 mL with
+  58.44 g/mol gives <strong>1.4611 g</strong>. The molar mass can be typed, or copied from the formula
+  weight tool for the same compound.</p>
+</section>
+
+<!-- ============================ 9. DESIGN ============================ -->
+<section id="s9">
+  <div class="eyebrow">Section 9</div>
+  <h1>Design, accessibility and phone support</h1>
+
+  <h3>The visual system</h3>
+  <ul>
+    <li><strong>Two typefaces:</strong> Sora for headings and numbers, Inter for body text. Both are served from the app's own <span class="mono">static/fonts/</span> folder, so there is no third-party font request, with a system-font fallback.</li>
+    <li><strong>One radius, one spacing scale:</strong> 14 px cards, 11 px controls, pill-shaped
+    badges, and a single 4 px-based spacing rhythm, so nothing looks hand-placed.</li>
+    <li><strong>Colour with meaning:</strong> teal for primary actions and “low risk”, amber for
+    caution, red for high risk. Every state also carries an icon and a word, so colour is never the
+    only signal — important for colour-blind judges and for a printed handout.</li>
+    <li><strong>Streamlit, re-skinned:</strong> the default look is replaced through a CSS layer with
+    variables for both themes, including inputs, selects, tabs, sliders, toggles and tables.</li>
+  </ul>
+
+  <h3>Accessibility decisions</h3>
+  <table>
+    <thead><tr><th style="width:34%">Requirement</th><th>How it is met</th></tr></thead>
+    <tbody>
+      <tr><td>Contrast (WCAG AA)</td><td>Body text and controls were measured against their backgrounds in both themes; the dark-mode select boxes were rebuilt after a real contrast failure was found and measured at about 12.5 : 1.</td></tr>
+      <tr><td>Touch targets</td><td>Buttons, inputs, toggles and nav rows are at least 44 px tall; the mobile menu button is a fixed 44 × 44 px.</td></tr>
+      <tr><td>Keyboard</td><td>All controls are native Streamlit widgets, so tab order, focus rings and screen-reader labels come from the framework.</td></tr>
+      <tr><td>Motion</td><td><span class="mono">prefers-reduced-motion</span> disables the chart and bar animations.</td></tr>
+      <tr><td>Small screens</td><td>Layout measured at 360, 390, 768 and 1280 px: zero horizontal page overflow, zero clipped cards, tables scroll sideways instead of squeezing.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Responsive behaviour</h3>
+  <p>Below about 640 px the sidebar becomes an overlay drawer, cards stack to one column, stat tiles
+  wrap two-by-two, plotly charts reduce their margins, radar labels wrap onto two lines, and tables
+  keep a minimum column width and scroll horizontally — text is never truncated to fit.</p>
+
+  <h3>Large screen mode</h3>
+  <p>A single toggle in the sidebar increases the base font size, tightens padding and simplifies the
+  header, so the same screen is readable on a projector at the back of a room, or on a phone held up
+  to a judge.</p>
+</section>
+
+<!-- ============================ 10. VERIFICATION ============================ -->
+<section id="s10">
+  <div class="eyebrow">Section 10</div>
+  <h1>How the claims were verified</h1>
+
+  <h3>10.1 Functional checks — <span class="mono">scripts/verify.py</span></h3>
+  <p>A single script checks chemistry against known values, exercises the live UI in a real browser,
+  and prints a PASS/FAIL line per item. Last run (10 December 2026, against the final app):
+  <strong>58 checks, all PASS</strong>.</p>
+  <table>
+    <thead><tr><th style="width:30%">Check</th><th>Expected</th><th>Why it matters</th></tr></thead>
+    <tbody>
+      <tr><td>Aspirin molecular weight</td><td>180.16</td><td>Proves RDKit is computing, not echoing</td></tr>
+      <tr><td>Paracetamol / caffeine weight</td><td>151.16 / 194.19</td><td>Same, on other structures</td></tr>
+      <tr><td>Name lookup: ibuprofen</td><td>CID 3672, 206.28 g/mol</td><td>PubChem path is live</td></tr>
+      <tr><td>Invalid SMILES <span class="mono">abc</span></td><td>Friendly error, no crash</td><td>Error handling is real</td></tr>
+      <tr><td>Toxicity page</td><td>12 of 12 endpoints</td><td>All models respond</td></tr>
+      <tr><td>NR-AR test AUC on the page</td><td>0.653</td><td>Saved metrics reach the UI</td></tr>
+      <tr><td>Batch screening</td><td>4 valid, 1 invalid, download present</td><td>Partial failure is handled</td></tr>
+      <tr><td>Formula weight C9H8O4 / Al2(SO4)3</td><td>180.16 / 342.15</td><td>Bracket parser correct</td></tr>
+      <tr><td>Dilution</td><td>V₂ = 100 mL, 90 mL solvent</td><td>Arithmetic plus the useful output</td></tr>
+      <tr><td>Solution maker</td><td>0.1 M, 250 mL → 1.4611 g</td><td>Mass calculation correct</td></tr>
+      <tr><td>3D viewer</td><td>A canvas element renders</td><td>Local 3Dmol.js works</td></tr>
+      <tr><td>Browser console</td><td>No errors</td><td>No silent breakage</td></tr>
+    </tbody>
+  </table>
+
+  <h3>10.2 Layout checks — <span class="mono">scripts/screenshots.py</span></h3>
+  <p>Every page is rendered in light and dark theme, at desktop (1440 px) and phone (390 px) widths,
+  plus three extra responsive widths (360, 768, 1280). The script measures the page with JavaScript
+  and stores the result in <span class="mono">reports/layout_check.json</span>.</p>
+  <table>
+    <thead><tr><th>Measurement</th><th class="num">Result</th></tr></thead>
+    <tbody>
+      <tr><td>Page renders checked</td><td class="num">100</td></tr>
+      <tr><td>Horizontal page overflow</td><td class="num">0</td></tr>
+      <tr><td>Clipped cards</td><td class="num">0</td></tr>
+      <tr><td>Screenshots produced</td><td class="num">40 + 4 contact sheets</td></tr>
+      <tr><td>Remaining small-target flags</td><td class="num">Streamlit-internal only</td></tr>
+    </tbody>
+  </table>
+  <p>The remaining flags are hover-only controls that Streamlit itself renders — the iframe “Open /
+  Fullscreen” pair, the multiselect “Clear all”, and the file uploader's add icon. They are not part of
+  this project's own interface, and they only appear on hover.</p>
+
+  <h3>10.3 Consistency checks inside the training pipeline</h3>
+  <ul>
+    <li><span class="mono">metrics.csv</span> is cross-checked against
+    <span class="mono">training_summary.json</span>: the mean of the twelve test AUCs must match to six
+    decimals.</li>
+    <li>The app's feature order is imported from the same module the trainer uses, so a mismatch
+    between training and inference cannot happen silently.</li>
+    <li>The model card is regenerated by every training run, so the prose and the numbers cannot
+    drift apart.</li>
+  </ul>
+
+  <div class="box authored">
+    <h4>What was <em>not</em> verified</h4>
+    <p>A physical smartphone, the no-internet error path, PWA installation on a device, and batch
+    files larger than a handful of rows. These are listed in section 2.5 as well, because they are
+    the honest gaps.</p>
+  </div>
+</section>
+
+<!-- ============================ 11. LIMITS ============================ -->
+<section id="s11">
+  <div class="eyebrow">Section 11</div>
+  <h1>Limits, ethics and honest boundaries</h1>
+
+  <h3>Scientific limits</h3>
+  <table>
+    <thead><tr><th style="width:32%">Limit</th><th>Why it matters</th></tr></thead>
+    <tbody>
+      <tr><td>Tox21 activity ≠ human safety</td><td>These are cell-based assays. No dose, no metabolism, no organ effects, no side effects.</td></tr>
+      <tr><td>Rare positives</td><td>Several assays have 2–3% actives, so precision and recall at a 0.5 cut-off are unstable. ROC-AUC is the fairer summary.</td></tr>
+      <tr><td>Applicability domain</td><td>The models only know Tox21 chemistry. A novel scaffold far from anything in training can receive a confident but meaningless score.</td></tr>
+      <tr><td>One split, one seed</td><td>A single scaffold split at seed 42. Repeating across seeds would give a range instead of a point.</td></tr>
+      <tr><td>2D fingerprints</td><td>No 3D shape, no stereochemistry, no protonation state, no salt form.</td></tr>
+      <tr><td>Calibration is approximate</td><td>Platt scaling improved the mean Brier score on test (0.0484 → 0.0449), but a score is still a screening rank, not a risk statement about a person.</td></tr>
+      <tr><td>Drug-likeness rules are heuristics</td><td>Rule of 5, Veber and QED describe oral-drug-like chemistry; they do not predict success.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Ethical position</h3>
+  <ul>
+    <li><strong>No animal or human claim.</strong> The app says “not medical advice” in the header,
+    the sidebar and the footer.</li>
+    <li><strong>We store none of your molecules or results.</strong> A molecule name you search goes to PubChem, the public NIH database. The host keeps ordinary technical logs, such as IP address and time. There is no login and no account in this build.</li>
+    <li><strong>No generated molecules.</strong> The tool never invents a compound; it only judges one
+    you provide.</li>
+    <li><strong>Honest error rates on screen.</strong> Weak assays are not hidden; the reliability
+    table shows their real test AUC.</li>
+    <li><strong>Reproducibility.</strong> One seed, one script, one command to rebuild everything from
+    the raw data.</li>
+  </ul>
+
+  <h3>Engineering limits</h3>
+  <ul>
+    <li>Single-user, local, no authentication — it is not built to be exposed to the internet.</li>
+    <li>Batch screening is capped at 200 rows for responsiveness.</li>
+    <li>The interface is fully re-rendered by Streamlit on each interaction; heavy work is cached, but
+    a very large batch will still feel slow.</li>
+    <li>Google Fonts and PubChem are the only network dependencies; both degrade gracefully.</li>
+  </ul>
+</section>
+
+<!-- ============================ 12. Q&A ============================ -->
+<section id="s12">
+  <div class="eyebrow">Section 12</div>
+  <h1>Judge questions and answers</h1>
+
+  <h3>Q1. What exactly did you build that was not already available?</h3>
+  <p>Not a new algorithm — a complete, honest pipeline around an existing one. The contribution is that
+  a molecule goes from name to twelve risk-ranked assay predictions with the model's measured error
+  rates attached, in a browser on any device, with the whole evidence trail (data size, split strategy,
+  per-assay metrics, confusion matrices, feature importances) inside the same app. Most student
+  projects stop at a notebook with a single accuracy number; this one carries the caveats with the
+  result.</p>
+
+  <h3>Q2. Why Random Forest and not a graph neural network?</h3>
+  <p>Three reasons. It handles 2,000+ sparse fingerprint bits with very few positives per assay
+  without collapsing. It trains in seconds per assay, so the whole experiment is reproducible on a
+  laptop. And its feature importances can be shown to a reader, which matters when the model has to
+  justify itself. We did train four alternatives — Extra Trees 0.788, XGBoost 0.777, LightGBM 0.772 and
+  Logistic Regression 0.652 mean AUC — so the choice is measured, not assumed.</p>
+
+  <h3>Q3. Your recall is low. Isn't the model bad?</h3>
+  <p>Recall is low because actives are 2–15% of most assays and we report at the standard 0.5 cut-off.
+  A model that flags almost nothing gets high accuracy and low recall; that is exactly what we show
+  rather than hide. For screening, ranking matters more than a fixed threshold: ROC-AUC of 0.794 mean
+  says the model orders actives above inactives well, which is what you need to choose the top of a
+  list for the lab. The obvious next step — a threshold slider driven by the saved ROC data — is
+  documented as future work.</p>
+
+  <h3>Q4. How do you know the scores are not inflated?</h3>
+  <p>Because the test set is built from scaffolds that never appear in training. A random split would
+  have been easier and would have looked better. The split is deterministic (seed 42), the metrics
+  come out of scikit-learn on that split, and the same numbers are visible inside the app and in the
+  model card, so nothing can be quietly rounded up.</p>
+
+  <h3>Q5. Can this replace animal testing or a toxicologist?</h3>
+  <p>No, and the app says so on every page. It is a prioritisation filter: it helps decide which
+  compounds deserve a wet-lab assay first. It cannot show safety, dose, metabolism or long-term
+  effects, and Tox21 assays are not human biology. Used that way — to spend lab time better — it is
+  genuinely useful; used as a safety verdict, it would be dangerous.</p>
+
+  <h3>Bonus: what would you do with another month?</h3>
+  <p>Three things, in order: a decision-threshold control with the precision/recall trade-off visible;
+  an applicability-domain warning based on nearest-neighbour similarity in the training set; and a
+  class-weighted retrain evaluated across several seeds so the reported number is a range rather than
+  a point.</p>
+</section>
+
+<!-- ============================ 13. RUN IT ============================ -->
+<section id="s13">
+  <div class="eyebrow">Section 13</div>
+  <h1>Running it yourself</h1>
+
+  <h3>First time</h3>
+<pre><code>cd druglens                 # the folder you cloned or unzipped
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python train.py          # optional: rebuild the models, ~6 minutes
+streamlit run app.py</code></pre>
+  <p>Then open <span class="mono">http://127.0.0.1:8501</span>. On this machine the environment already
+  exists, so only the last line is needed:</p>
+<pre><code>./.venv/Scripts/python.exe -m streamlit run app.py --server.port 8501 --server.address 127.0.0.1</code></pre>
+
+  <h3>On a phone, same Wi-Fi</h3>
+  <ol>
+    <li>Start with <span class="mono">--server.address 0.0.0.0</span>.</li>
+    <li>Find the laptop's IPv4 address (<span class="mono">ipconfig</span>).</li>
+    <li>Open <span class="mono">http://192.168.x.x:8501</span> on the phone.</li>
+    <li>Allow Python through the firewall for private networks when Windows asks.</li>
+  </ol>
+
+  <h3>Scripts</h3>
+  <table>
+    <thead><tr><th style="width:36%">Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="mono">python train.py</span></td><td>Full rebuild from raw data: clean, featurise, split, train the 12 deployed Random Forests plus the comparison models, write every result file and the model card.</td></tr>
+      <tr><td><span class="mono">python scripts/verify.py</span></td><td>19 functional checks; the last section needs the app running.</td></tr>
+      <tr><td><span class="mono">python scripts/screenshots.py</span></td><td>36 screenshots, 4 contact sheets, 3 poster frames and the responsive layout report.</td></tr>
+      <tr><td><span class="mono">python scripts/build_examples.py</span></td><td>Refreshes the seven reference molecules from PubChem.</td></tr>
+      <tr><td><span class="mono">python scripts/make_icons.py</span></td><td>Redraws the logo and PWA icons.</td></tr>
+      <tr><td><span class="mono">python scripts/make_pdf.py</span></td><td>Rebuilds this guide as a PDF.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Where everything lives</h3>
+<pre><code>app.py                  the nine pages and the shell
+train.py                data -> features -> split -> models -> results
+model_card.md           generated by train.py
+utils/                  chemistry, prediction, plotting, lab maths, PubChem, storage, design system
+assets/data/            tox21.csv.gz (real data), examples.json (from PubChem)
+assets/models/          12 trained models (67 MB)
+assets/results/         metrics, ROC curves, confusion matrices, importances, dataset stats
+static/                 PWA manifest, icons, service worker, 3Dmol.js
+scripts/                verify, screenshots, build_examples, make_icons, make_pdf
+screenshots/            every page, light/dark, desktop/phone + contact sheets
+reports/                layout_check.json
+docs/                   this guide (HTML, CSS, PDF)
+logs/                   training, verification and screenshot logs
+README.md               quick start and summary
+PROGRESS.md             what is done, what is left, what could be added
+requirements.txt        pinned dependencies
+.streamlit/config.toml  theme, local static serving, no usage stats</code></pre>
+</section>
+
+<!-- ============================ 14. GALLERY ============================ -->
+<section class="page-break gallery" id="s14">
+  <div class="eyebrow">Section 14</div>
+  <h1>Screenshot gallery</h1>
+  <p>All images are full-page captures of this app, taken from the running build after the final
+  styling pass. Every page exists in four versions in <span class="mono">screenshots/</span>:
+  light and dark theme, each at desktop and phone width.</p>
+
+  <figure>
+    <img src="img/01-home.png" alt="Home page, light theme, desktop">
+    <figcaption>Home — live training statistics, the pipeline, and the honest limitations strip.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="img/02-molecule-analyzer.png" alt="Molecule analyzer, light theme">
+    <figcaption>Molecule Analyzer — 2D structure, twelve properties, drug-likeness verdicts, radar and 3D model.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="two-up">
+    <figure>
+      <img class="tall" src="img/03-toxicity-dark-phone.png" class="shot" alt="Toxicity prediction on a phone, dark theme">
+      <figcaption>Toxicity Prediction on a 390 px phone in dark theme — twelve assay bars, risk labels and reliability.</figcaption>
+    </figure>
+    <figure>
+      <img class="tall" src="img/04-compare-phone.png" class="shot" alt="Compare molecules on a phone">
+      <figcaption>Compare Molecules on a phone — property table, radar overlay, assay heatmap.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <figure>
+    <img src="img/06-model-performance.png" alt="Model performance page">
+    <figcaption>Model Performance — every number read from the files the training run wrote.</figcaption>
+  </figure>
+  <figure>
+    <img class="wide" src="img/05-batch.png" alt="Batch screening page">
+    <figcaption>Batch Screening — a CSV in, predictions and a downloadable results table out.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="two-up">
+    <figure>
+      <img class="wide" src="img/07-lab-tools.png" alt="Lab tools">
+      <figcaption>Lab Tools — formula weight with a per-element breakdown, dilution, solution maker.</figcaption>
+    </figure>
+    <figure>
+      <img class="wide" src="img/08-methodology.png" alt="Methodology page, dark theme">
+      <figcaption>Methodology &amp; About in dark theme — scope, ethics and references.</figcaption>
+    </figure>
+  </div>
+
+  <div class="box real">
+    <h4>Closing sentence for a judge</h4>
+    <p>“DrugLens AI screens a molecule against twelve real Tox21 assays using models we trained
+    ourselves on 7,820 molecules, tested on chemistry the models had never seen, with a mean ROC-AUC
+    of 0.794 — and it shows its own error rates next to every prediction, because a screening tool
+    that hides its uncertainty is worse than no tool at all.”</p>
+  </div>
+</section>
+
+</body>
+</html>
