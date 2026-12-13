@@ -1,54 +1,194 @@
 {
-  "source": "PubChem PUG REST (pubchem.ncbi.nlm.nih.gov), fetched by scripts/build_examples.py",
-  "molecules": [
-    {
-      "name": "Aspirin",
-      "smiles": "CC(=O)OC1=CC=CC=C1C(=O)O",
-      "cid": 2244,
-      "formula": "C9H8O4",
-      "molecular_weight": 180.16
-    },
-    {
-      "name": "Paracetamol",
-      "smiles": "CC(=O)NC1=CC=C(C=C1)O",
-      "cid": 1983,
-      "formula": "C8H9NO2",
-      "molecular_weight": 151.16
-    },
-    {
-      "name": "Ibuprofen",
-      "smiles": "CC(C)CC1=CC=C(C=C1)C(C)C(=O)O",
-      "cid": 3672,
-      "formula": "C13H18O2",
-      "molecular_weight": 206.28
-    },
-    {
-      "name": "Caffeine",
-      "smiles": "CN1C=NC2=C1C(=O)N(C(=O)N2C)C",
-      "cid": 2519,
-      "formula": "C8H10N4O2",
-      "molecular_weight": 194.19
-    },
-    {
-      "name": "Penicillin G",
-      "smiles": "CC1([C@@H](N2[C@H](S1)[C@@H](C2=O)NC(=O)CC3=CC=CC=C3)C(=O)O)C",
-      "cid": 5904,
-      "formula": "C16H18N2O4S",
-      "molecular_weight": 334.4
-    },
-    {
-      "name": "Metformin",
-      "smiles": "CN(C)C(=N)N=C(N)N",
-      "cid": 4091,
-      "formula": "C4H11N5",
-      "molecular_weight": 129.17
-    },
-    {
-      "name": "Atorvastatin",
-      "smiles": "CC(C)C1=C(C(=C(N1CC[C@H](C[C@H](CC(=O)O)O)O)C2=CC=C(C=C2)F)C3=CC=CC=C3)C(=O)NC4=CC=CC=C4",
-      "cid": 60823,
-      "formula": "C33H35FN2O5",
-      "molecular_weight": 558.65
-    }
-  ]
+ "source": "PubChem PUG REST (pubchem.ncbi.nlm.nih.gov), fetched by scripts/build_examples.py; the complex demo set was read from PubChem on 2026-12-13",
+ "molecules": [
+  {
+   "name": "Aspirin",
+   "smiles": "CC(=O)OC1=CC=CC=C1C(=O)O",
+   "cid": 2244,
+   "formula": "C9H8O4",
+   "molecular_weight": 180.16
+  },
+  {
+   "name": "Paracetamol",
+   "smiles": "CC(=O)NC1=CC=C(C=C1)O",
+   "cid": 1983,
+   "formula": "C8H9NO2",
+   "molecular_weight": 151.16
+  },
+  {
+   "name": "Ibuprofen",
+   "smiles": "CC(C)CC1=CC=C(C=C1)C(C)C(=O)O",
+   "cid": 3672,
+   "formula": "C13H18O2",
+   "molecular_weight": 206.28
+  },
+  {
+   "name": "Caffeine",
+   "smiles": "CN1C=NC2=C1C(=O)N(C(=O)N2C)C",
+   "cid": 2519,
+   "formula": "C8H10N4O2",
+   "molecular_weight": 194.19
+  },
+  {
+   "name": "Penicillin G",
+   "smiles": "CC1([C@@H](N2[C@H](S1)[C@@H](C2=O)NC(=O)CC3=CC=CC=C3)C(=O)O)C",
+   "cid": 5904,
+   "formula": "C16H18N2O4S",
+   "molecular_weight": 334.4
+  },
+  {
+   "name": "Metformin",
+   "smiles": "CN(C)C(=N)N=C(N)N",
+   "cid": 4091,
+   "formula": "C4H11N5",
+   "molecular_weight": 129.17
+  },
+  {
+   "name": "Atorvastatin",
+   "smiles": "CC(C)C1=C(C(=C(N1CC[C@H](C[C@H](CC(=O)O)O)O)C2=CC=C(C=C2)F)C3=CC=CC=C3)C(=O)NC4=CC=CC=C4",
+   "cid": 60823,
+   "formula": "C33H35FN2O5",
+   "molecular_weight": 558.65
+  },
+  {
+   "name": "Aflatoxin B1",
+   "smiles": "COC1=C2C3=C(C(=O)CC3)C(=O)OC2=C4[C@@H]5C=CO[C@@H]5OC4=C1",
+   "cid": 186907,
+   "formula": "C17H12O6",
+   "molecular_weight": 312.28
+  },
+  {
+   "name": "Artemisinin",
+   "smiles": "C[C@@H]1CC[C@H]2[C@H](C(=O)O[C@H]3[C@@]24[C@H]1CC[C@](O3)(OO4)C)C",
+   "cid": 68827,
+   "formula": "C15H22O5",
+   "molecular_weight": 282.34
+  },
+  {
+   "name": "Morphine",
+   "smiles": "CN1CC[C@]23[C@@H]4[C@H]1CC5=C2C(=C(C=C5)O)O[C@H]3[C@H](C=C4)O",
+   "cid": 5288826,
+   "formula": "C17H19NO3",
+   "molecular_weight": 285.34
+  },
+  {
+   "name": "Quinine",
+   "smiles": "COC1=CC2=C(C=CN=C2C=C1)[C@H]([C@@H]3C[C@@H]4CCN3C[C@@H]4C=C)O",
+   "cid": 3034034,
+   "formula": "C20H24N2O2",
+   "molecular_weight": 324.42
+  },
+  {
+   "name": "Colchicine",
+   "smiles": "CC(=O)N[C@H]1CCC2=CC(=C(C(=C2C3=CC=C(C(=O)C=C13)OC)OC)OC)OC",
+   "cid": 6167,
+   "formula": "C22H25NO6",
+   "molecular_weight": 399.44
+  },
+  {
+   "name": "Warfarin",
+   "smiles": "CC(=O)CC(C1=CC=CC=C1)C2=C(C3=CC=CC=C3OC2=O)O",
+   "cid": 54678486,
+   "formula": "C19H16O4",
+   "molecular_weight": 308.33
+  },
+  {
+   "name": "Digoxin",
+   "smiles": "C[C@@H]1[C@H]([C@H](C[C@@H](O1)O[C@@H]2[C@H](O[C@H](C[C@@H]2O)O[C@@H]3[C@H](O[C@H](C[C@@H]3O)O[C@H]4CC[C@]5([C@@H](C4)CC[C@@H]6[C@@H]5C[C@H]([C@]7([C@@]6(CC[C@@H]7C8=CC(=O)OC8)O)C)O)C)C)C)O)O",
+   "cid": 2724385,
+   "formula": "C41H64O14",
+   "molecular_weight": 780.95
+  },
+  {
+   "name": "Reserpine",
+   "smiles": "CO[C@H]1[C@@H](C[C@@H]2CN3CCC4=C([C@H]3C[C@@H]2[C@@H]1C(=O)OC)NC5=C4C=CC(=C5)OC)OC(=O)C6=CC(=C(C(=C6)OC)OC)OC",
+   "cid": 5770,
+   "formula": "C33H40N2O9",
+   "molecular_weight": 608.69
+  },
+  {
+   "name": "Lovastatin",
+   "smiles": "CC[C@H](C)C(=O)O[C@H]1C[C@H](C=C2[C@H]1[C@H]([C@H](C=C2)C)CC[C@@H]3C[C@H](CC(=O)O3)O)C",
+   "cid": 53232,
+   "formula": "C24H36O5",
+   "molecular_weight": 404.55
+  },
+  {
+   "name": "Doxorubicin",
+   "smiles": "C[C@H]1[C@H]([C@H](C[C@@H](O1)O[C@H]2C[C@@](CC3=C2C(=C4C(=C3O)C(=O)C5=C(C4=O)C(=CC=C5)OC)O)(C(=O)CO)O)N)O",
+   "cid": 31703,
+   "formula": "C27H29NO11",
+   "molecular_weight": 543.53
+  },
+  {
+   "name": "Erythromycin",
+   "smiles": "CC[C@@H]1[C@@]([C@@H]([C@H](C(=O)[C@@H](C[C@@]([C@@H]([C@H]([C@@H]([C@H](C(=O)O1)C)O[C@H]2C[C@@]([C@H]([C@@H](O2)C)O)(C)OC)C)O[C@H]3[C@@H]([C@H](C[C@H](O3)C)N(C)C)O)(C)O)C)C)O)(C)O",
+   "cid": 12560,
+   "formula": "C37H67NO13",
+   "molecular_weight": 733.94
+  },
+  {
+   "name": "Tetrodotoxin",
+   "smiles": "C([C@@]1([C@H]2[C@@H]3[C@H](N=C(N[C@@]34[C@@H]([C@@H]1O[C@]([C@H]4O)(O2)O)O)N)O)O)O",
+   "cid": 11174599,
+   "formula": "C11H17N3O8",
+   "molecular_weight": 319.27
+  },
+  {
+   "name": "Saxitoxin",
+   "smiles": "C1CN2C(=N[C@H]([C@H]3[C@]2(C1(O)O)NC(=N3)N)COC(=O)N)N",
+   "cid": 56947150,
+   "formula": "C10H17N7O4",
+   "molecular_weight": 299.29
+  },
+  {
+   "name": "Okadaic acid",
+   "smiles": "C[C@@H]1CC[C@]2(CCCCO2)O[C@@H]1[C@@H](C)C[C@@H]([C@@H]3C(=C)[C@H]([C@H]4[C@H](O3)CC[C@]5(O4)CC[C@@H](O5)/C=C/[C@@H](C)[C@@H]6CC(=C[C@@]7(O6)[C@@H](CC[C@H](O7)C[C@](C)(C(=O)O)O)O)C)O)O",
+   "cid": 446512,
+   "formula": "C44H68O13",
+   "molecular_weight": 805.02
+  },
+  {
+   "name": "Strychnine",
+   "smiles": "C1CN2CC3=CCO[C@H]4CC(=O)N5[C@H]6[C@H]4[C@H]3C[C@H]2[C@@]61C7=CC=CC=C75",
+   "cid": 441071,
+   "formula": "C21H22N2O2",
+   "molecular_weight": 334.42
+  },
+  {
+   "name": "Paclitaxel",
+   "smiles": "CC1=C2[C@H](C(=O)[C@@]3([C@H](C[C@@H]4[C@]([C@H]3[C@@H]([C@@](C2(C)C)(C[C@@H]1OC(=O)[C@@H]([C@H](C5=CC=CC=C5)NC(=O)C6=CC=CC=C6)O)O)OC(=O)C7=CC=CC=C7)(CO4)OC(=O)C)O)C)OC(=O)C",
+   "cid": 36314,
+   "formula": "C47H51NO14",
+   "molecular_weight": 853.92
+  },
+  {
+   "name": "Vancomycin",
+   "smiles": "C[C@H]1[C@H]([C@@](C[C@@H](O1)O[C@@H]2[C@H]([C@@H]([C@H](O[C@H]2OC3=C4C=C5C=C3OC6=C(C=C(C=C6)[C@H]([C@H](C(=O)N[C@H](C(=O)N[C@H]5C(=O)N[C@@H]7C8=CC(=C(C=C8)O)C9=C(C=C(C=C9O)O)[C@H](NC(=O)[C@H]([C@@H](C1=CC(=C(O4)C=C1)Cl)O)NC7=O)C(=O)O)CC(=O)N)NC(=O)[C@@H](CC(C)C)NC)O)Cl)CO)O)O)(C)N)O",
+   "cid": 14969,
+   "formula": "C66H75Cl2N9O24",
+   "molecular_weight": 1449.27
+  },
+  {
+   "name": "Rapamycin",
+   "smiles": "C[C@@H]1CC[C@H]2C[C@@H](/C(=C/C=C/C=C/[C@H](C[C@H](C(=O)[C@@H]([C@@H](/C(=C/[C@H](C(=O)C[C@H](OC(=O)[C@@H]3CCCCN3C(=O)C(=O)[C@@]1(O2)O)[C@H](C)C[C@@H]4CC[C@H]([C@@H](C4)OC)O)C)/C)O)OC)C)C)/C)OC",
+   "cid": 5284616,
+   "formula": "C51H79NO13",
+   "molecular_weight": 914.19
+  },
+  {
+   "name": "Cyclosporine",
+   "smiles": "CC[C@H]1C(=O)N(CC(=O)N([C@H](C(=O)N[C@H](C(=O)N([C@H](C(=O)N[C@H](C(=O)N[C@@H](C(=O)N([C@H](C(=O)N([C@H](C(=O)N([C@H](C(=O)N([C@H](C(=O)N1)[C@@H]([C@H](C)C/C=C/C)O)C)C(C)C)C)CC(C)C)C)CC(C)C)C)C)C)CC(C)C)C)C(C)C)CC(C)C)C)C",
+   "cid": 5284373,
+   "formula": "C62H111N11O12",
+   "molecular_weight": 1202.63
+  },
+  {
+   "name": "Brevetoxin B",
+   "smiles": "C[C@@H]1C[C@H]2[C@@H](C[C@]3([C@H](O2)C[C@H]4[C@H](O3)C(=CC(=O)O4)C)C)O[C@@H]5[C@@H]1O[C@H]6C[C@@H]7[C@](C[C@@H]8[C@@](O7)(C/C=C\\[C@@H]9[C@@H](O8)C[C@@H]1[C@@H](O9)C[C@@H]2[C@@](O1)([C@H](C[C@H](O2)CC(=C)C=O)O)C)C)(O[C@@]6(CC5)C)C",
+   "cid": 10865865,
+   "formula": "C50H70O14",
+   "molecular_weight": 895.1
+  }
+ ]
 }

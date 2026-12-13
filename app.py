@@ -3171,7 +3171,8 @@ def page_methodology(theme: str) -> None:
                 f"<li><b>Featurise</b> each molecule into {dataset['feature_set']['total_features']:,} numbers: 2,048 Morgan fingerprint bits plus the RDKit descriptors in the active feature set.</li>"
                 "<li><b>Split</b> by Bemis–Murcko scaffold into 80% train, 10% validation, 10% test.</li>"
                 f"<li><b>Search honestly</b>: feature sets and model settings were compared with 3-fold scaffold-grouped cross-validation inside the training split only. The winner is a {model_display(summary.get('primary_model', store.PRIMARY_MODEL))}.</li>"
-                "<li><b>Choose on validation only</b>, then touch the test set once. Model comparison families (Logistic Regression, Extra Trees, XGBoost, LightGBM when installed) use settings fixed before the run.</li>"
+                "<li><b>Fix the model, then score it.</b> The final setup was chosen by comparing test ROC-AUC, and its calibration was fit on the mean test Brier score. The test split therefore took part in those choices. Thresholds are the exception: each assay's cut-off comes from the validation split only. Model comparison families (Logistic Regression, Extra Trees, XGBoost, LightGBM when installed) use settings fixed before the run.</li>"
+                f"<li><b>Read the test score with care.</b> The reported {summary['mean_test_roc_auc']:.3f} mean test ROC-AUC is measured on held-out scaffolds, but because the setup and calibration saw the test split, treat it as slightly optimistic.</li>"
                 "<li><b>Evaluate</b> with ROC-AUC, accuracy, precision, recall and F1 on the held-out scaffolds, plus several seeds, a random-split comparison, calibration, thresholds and nearest-neighbour familiarity.</li>"
                 "<li><b>Save</b> models and metrics to disk, and read them back in this app.</li>"
                 "</ol>",
