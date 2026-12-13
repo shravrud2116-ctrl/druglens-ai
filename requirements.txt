@@ -11,7 +11,8 @@
 # in requirements-dev.txt and are not installed on the host.
 #
 # Pictures on the pages come from plotly, RDKit and py3Dmol at run time; no
-# image library other than pillow is needed.
+# image library other than pillow is needed. The 3D models are drawn by
+# py3Dmol in the browser.
 
 streamlit[auth]==1.68.0
 rdkit==2026.9.3
