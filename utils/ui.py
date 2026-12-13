@@ -518,7 +518,17 @@ label[data-baseweb="checkbox"] span, [data-testid="stCheckbox"] p {
   border-radius: 11px !important; border: 1px solid var(--dl-border) !important;
   background: var(--dl-card-alt) !important; color: var(--dl-text) !important;
 }
-[data-testid="stAlert"] p { font-size: var(--dl-fs-small) !important; color: var(--dl-text) !important; }
+/* Streamlit paints its own coloured box inside the alert. In dark theme that
+   box stayed light, so the message was pale text on a pale background. Clear
+   the inner box and let the card colours show through. */
+[data-testid="stAlertContainer"],
+[data-testid="stAlertContentError"], [data-testid="stAlertContentInfo"],
+[data-testid="stAlertContentWarning"], [data-testid="stAlertContentSuccess"] {
+  background: transparent !important; border: 0 !important;
+  color: var(--dl-text) !important;
+}
+[data-testid="stAlert"] p, [data-testid="stAlert"] span, [data-testid="stAlert"] a,
+[data-testid="stAlert"] svg { font-size: var(--dl-fs-small) !important; color: var(--dl-text) !important; fill: var(--dl-text) !important; }
 [data-testid="stProgress"] > div > div > div { background: var(--dl-brand) !important; }
 [data-testid="stProgress"] > div > div { background: var(--dl-hover) !important; }
 [data-testid="stImage"] img { border-radius: 12px; }
