@@ -773,6 +773,22 @@ def viewer_html(molblock: str, theme: str, height: int = 380) -> str:
             "sphere": {"scale": 0.24, "colorscheme": "Jmol"},
         }
     )
+    # The element symbol sits on every atom, so a viewer can name each colour.
+    # The molecule carries no hydrogens (chemistry.embed_3d removes them), so no
+    # label is a bare "H".
+    view.addPropertyLabels(
+        "elem",
+        {},
+        {
+            "fontColor": "white",
+            "fontSize": 13,
+            "showBackground": True,
+            "backgroundColor": "#0E2733",
+            "backgroundOpacity": 0.62,
+            "inFront": True,
+            "alignment": "center",
+        },
+    )
     view.setBackgroundColor(palette["card"])
     view.zoomTo()
     viewer_markup = view._make_html()

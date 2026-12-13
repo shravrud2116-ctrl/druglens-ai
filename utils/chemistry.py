@@ -517,10 +517,13 @@ def render_2d_png(mol: Chem.Mol, width: int = 620, height: int = 440) -> bytes:
 
 
 def embed_3d(smiles: str, seed: int = 42) -> tuple[str | None, str | None]:
-    """Build a real 3D conformer (with hydrogens) for the 3D viewer.
+    """Build a real 3D conformer for the 3D viewer, with hydrogens removed.
 
     ETKDG generates coordinates and MMFF relaxes them, so the geometry comes
-    from physics rather than from a picture. Returns (molblock, error).
+    from physics rather than from a picture. The hydrogens take part in that
+    calculation and are then dropped, so the viewer shows the heavy-atom
+    skeleton and its element symbols without a shell of small white atoms.
+    Returns (molblock, error).
     """
     mol, error = parse_smiles(smiles)
     if mol is None:
@@ -540,7 +543,8 @@ def embed_3d(smiles: str, seed: int = 42) -> tuple[str | None, str | None]:
         AllChem.MMFFOptimizeMolecule(mol_h, maxIters=250)
     except Exception:
         pass  # a rough geometry is still viewable
-    return Chem.MolToMolBlock(mol_h), None
+    # Keep the heavy atoms and their relaxed coordinates; drop the hydrogens.
+    return Chem.MolToMolBlock(Chem.RemoveHs(mol_h)), None
 
 
 def descriptor_importance(
