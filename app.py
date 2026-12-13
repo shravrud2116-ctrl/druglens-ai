@@ -148,6 +148,12 @@ def lookup_cached(name: str) -> dict:
     return pubchem.lookup_name(name)
 
 
+@st.cache_data(show_spinner=False, ttl=86400)
+def smiles_name_cached(smiles: str) -> dict | None:
+    """PubChem lookup by SMILES, cached for a day. None when the name is unknown."""
+    return pubchem.lookup_smiles(smiles)
+
+
 @st.cache_data(show_spinner=False)
 def image_cached(smiles: str) -> bytes:
     """The 2D drawing, rendered by RDKit."""
@@ -1096,7 +1102,21 @@ def page_analyzer(theme: str) -> None:
             if not text.strip():
                 st.error("Paste a SMILES string first, or switch to “Search by name”.")
             else:
-                run_analysis(text.strip(), "Your molecule", "SMILES input")
+                pasted = text.strip()
+                slot = st.empty()
+                slot.markdown(
+                    ui.spinner("Reading the structure and asking PubChem for its name…"),
+                    unsafe_allow_html=True,
+                )
+                record = smiles_name_cached(pasted)
+                slot.empty()
+                if record and record.get("name"):
+                    label = record["name"]
+                    source = f'SMILES input · PubChem CID {record["cid"]}'
+                else:
+                    label = "Your molecule"
+                    source = "SMILES input"
+                run_analysis(pasted, label, source)
 
     analysis = st.session_state.get("analysis")
     if not analysis:
