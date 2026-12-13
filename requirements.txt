@@ -9,6 +9,9 @@
 # This file contains only what the running app needs: the 12 Random Forest
 # models. Training and the Logistic Regression / XGBoost comparison models live
 # in requirements-dev.txt and are not installed on the host.
+#
+# Pictures on the pages come from plotly, RDKit and py3Dmol at run time; no
+# image library other than pillow is needed.
 
 streamlit[auth]==1.68.0
 rdkit==2026.9.3
